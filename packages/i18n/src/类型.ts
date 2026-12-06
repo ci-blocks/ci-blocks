@@ -122,15 +122,19 @@ export interface 语言包 {
         帮助菜单: {
             文档: string;
             快捷键: string;
+            更新公告: string;
             关于: string;
             GitHub仓库: string;
             关于标题: string;
             关于描述: string;
             版本: string;
             快捷键标题: string;
+            分组菜单: string;
             分组编辑器: string;
             分组画布: string;
             分组缩放: string;
+            快捷键菜单: string;
+            快捷键弹层关闭: string;
             快捷键保存: string;
             快捷键打开: string;
             快捷键新建: string;
@@ -144,6 +148,13 @@ export interface 语言包 {
             快捷键滚轮缩放: string;
             快捷键放大: string;
             快捷键缩小: string;
+            快捷键重置缩放: string;
+            更新公告标题: string;
+            更新公告最新: string;
+            更新公告暂无: string;
+            更新公告新增: string;
+            更新公告修复: string;
+            更新公告改进: string;
         };
     };
 

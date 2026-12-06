@@ -1,6 +1,6 @@
 {
   "name": "@cib/block-sdk",
-  "version": "0.1.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "CI Blocks 积木开发接口（无 emitter / validator 依赖）",
   "main": "./src/index.ts",
