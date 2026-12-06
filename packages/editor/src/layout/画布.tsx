@@ -27,6 +27,52 @@ interface Props {
     工作区: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
 }
 
+/**
+ * 积木预览面板（toolbox 的 flyout）固定缩放倍率。
+ *
+ * Blockly 的 flyout 是挂在同一个 .blocklySvg 里的独立嵌套工作区，它通过
+ * flyout.getFlyoutScale() 取自父工作区的倍率。因此主视图一缩放，左侧积木预览里的
+ * 积木也会跟着变大/变小。这里把该取值固定在 1，并在每次视口/内容变化后把 flyout
+ * 工作区的缩放同步回 1，使其内容始终保持原始尺寸，只有主视图缩放。
+ */
+const 预览面板固定缩放 = 1;
+
+/** 把预览面板缩放锁定为固定值；返回解除锁定的函数。 */
+function 锁定预览面板缩放(工作区: Blockly.WorkspaceSvg): () => void {
+    const 预览面板 = 工作区.getToolbox()?.getFlyout();
+    if (!预览面板) return () => {};
+
+    // 以类型声明形式覆盖实例方法，不改动原型，避免影响其他工作区
+    const 可缩放面板 = 预览面板 as { getFlyoutScale?: () => number };
+    const 原有取值 = 可缩放面板.getFlyoutScale;
+    if (typeof 原有取值 !== 'function') return () => {};
+
+    const 同步 = () => {
+        const 内部工作区 = 预览面板.getWorkspace();
+        if (内部工作区.scale !== 预览面板固定缩放) {
+            内部工作区.setScale(预览面板固定缩放);
+        }
+    };
+
+    可缩放面板.getFlyoutScale = () => 预览面板固定缩放;
+    同步();
+
+    // 缩放按钮、滚轮、视图菜单、窗口尺寸变化都会重新排版预览面板，此时补一次同步
+    工作区.addChangeListener(同步);
+    const 自适应 = () => {
+        同步();
+        预览面板.reflow();
+    };
+    window.addEventListener('resize', 自适应);
+
+    return () => {
+        工作区.removeChangeListener(同步);
+        window.removeEventListener('resize', 自适应);
+        可缩放面板.getFlyoutScale = 原有取值;
+        预览面板.getWorkspace().setScale(工作区.scale);
+    };
+}
+
 export function 画布({ 工作区 }: Props) {
     const 容器 = useRef<HTMLDivElement>(null);
     const 快照ref = useRef<any>(null);
@@ -72,6 +118,9 @@ export function 画布({ 工作区 }: Props) {
         });
 
         工作区.current = ws;
+
+        // 左侧积木预览面板不随主视图缩放
+        const 解除预览面板锁定 = 锁定预览面板缩放(ws);
 
         if (快照) {
             try {
@@ -170,6 +219,7 @@ export function 画布({ 工作区 }: Props) {
 
         return () => {
             window.removeEventListener('resize', 自适应);
+            解除预览面板锁定();
             if (动画帧) cancelAnimationFrame(动画帧);
             if (防抖定时) clearTimeout(防抖定时);
             // 版本自增，让所有在途的异步结果作废

@@ -7,10 +7,11 @@ import {
     导出JSON文件,
 } from '../cib/保存';
 import { 读取CIB文件, 应用CIB到工作区 } from '../cib/读取';
+import { 更新公告 } from '../cib/更新公告';
 import { 加载模板列表, 加载模板, type 模板元信息 } from '../templates/加载器';
 import { use语言 } from '../store/语言状态';
 import { 外部积木面板 } from '../components/外部积木面板';
-import type { 语言 } from '@cib/i18n';
+import type { 语言, 语言包 } from '@cib/i18n';
 
 interface Props {
     工作区: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
@@ -19,6 +20,70 @@ interface Props {
 }
 
 type 菜单名 = '文件' | '编辑' | '视图' | '工具' | '帮助' | null;
+
+/** 快捷键面板里按键的展示样式 */
+const 快捷键样式: React.CSSProperties = {
+    display: 'inline-block',
+    minWidth: 92,
+    textAlign: 'center',
+    fontSize: 12,
+    fontFamily: 'Consolas, "Courier New", monospace',
+    color: '#333',
+    background: '#f5f5f5',
+    border: '1px solid #ddd',
+    borderBottomWidth: 2,
+    borderRadius: 4,
+    padding: '2px 6px',
+};
+
+/** 快捷键清单：与 KeyboardEvent 处理器里的实际行为保持一致 */
+function 取快捷键分组(工具: 语言包['工具栏']): { 标题: string; 项: [string, string][] }[] {
+    const 帮助 = 工具.帮助菜单;
+    return [
+        {
+            标题: 帮助.分组菜单,
+            项: [
+                ['F', 工具.文件],
+                ['E', 工具.编辑],
+                ['V', 工具.视图],
+                ['T', 工具.工具],
+                ['H', 工具.帮助],
+                ['F1', 帮助.快捷键],
+                ['Esc', 帮助.快捷键弹层关闭],
+            ],
+        },
+        {
+            标题: 帮助.分组编辑器,
+            项: [
+                ['Ctrl+N', 帮助.快捷键新建],
+                ['Ctrl+O', 帮助.快捷键打开],
+                ['Ctrl+S', 帮助.快捷键保存],
+                ['Ctrl+Shift+S', 工具.另存为],
+            ],
+        },
+        {
+            标题: 帮助.分组画布,
+            项: [
+                ['Ctrl+Z', 帮助.快捷键撤销],
+                ['Ctrl+Y', 帮助.快捷键重做],
+                ['Ctrl+C', 帮助.快捷键复制],
+                ['Ctrl+X', 帮助.快捷键剪切],
+                ['Ctrl+V', 帮助.快捷键粘贴],
+                ['Ctrl+A', 帮助.快捷键全选],
+                ['Delete', 帮助.快捷键删除],
+            ],
+        },
+        {
+            标题: 帮助.分组缩放,
+            项: [
+                ['Ctrl+滚轮', 帮助.快捷键滚轮缩放],
+                ['Ctrl+=', 帮助.快捷键放大],
+                ['Ctrl+-', 帮助.快捷键缩小],
+                ['Ctrl+0', 帮助.快捷键重置缩放],
+            ],
+        },
+    ];
+}
 
 /** 判断键盘事件是否发生在输入类元素上 */
 function 是在输入中(e: KeyboardEvent): boolean {
@@ -35,6 +100,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
     const [提示, set提示] = useState('');
     const [显示关于, set显示关于] = useState(false);
     const [显示快捷键, set显示快捷键] = useState(false);
+    const [显示更新公告, set显示更新公告] = useState(false);
     const [显示加载外部积木, set显示加载外部积木] = useState(false);
     const [模板列表, set模板列表] = useState<模板元信息[]>([]);
     const 文件输入 = useRef<HTMLInputElement>(null);
@@ -44,6 +110,8 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
     const 菜单容器 = useRef<HTMLDivElement>(null);
 
     const 工具 = 语言包.工具栏;
+    // 快捷键面板内容随界面语言变化
+    const 快捷键分组 = 取快捷键分组(工具);
 
     useEffect(() => {
         const 关 = (e: MouseEvent) => {
@@ -453,6 +521,8 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                 </a>
 
                 <div ref={菜单容器} style={{ display: 'flex', gap: 2 }}>
+                    {/* 每个菜单按钮用 relative 定位包一层，下拉菜单以各自按钮为基准对齐 */}
+                    <div style={{ position: 'relative' }}>
                     {/* 文件 */}
                     <菜单按钮
                         名={工具.文件}
@@ -490,8 +560,10 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             <菜单项 onClick={导出积木JSON}>{工具.导出积木JSON}</菜单项>
                         </下拉菜单>
                     )}
+                    </div>
 
                     {/* 编辑 */}
+                    <div style={{ position: 'relative' }}>
                     <菜单按钮
                         名={工具.编辑}
                         快捷键="E"
@@ -513,8 +585,10 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             <菜单项 onClick={清空画布}>{工具.清空画布}</菜单项>
                         </下拉菜单>
                     )}
+                    </div>
 
                     {/* 视图 */}
+                    <div style={{ position: 'relative' }}>
                     <菜单按钮
                         名={工具.视图}
                         快捷键="V"
@@ -532,8 +606,10 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             <菜单项 onClick={整理积木}>{工具.视图菜单.整理积木}</菜单项>
                         </下拉菜单>
                     )}
+                    </div>
 
                     {/* 工具 */}
+                    <div style={{ position: 'relative' }}>
                     <菜单按钮
                         名={工具.工具}
                         快捷键="T"
@@ -549,8 +625,10 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             <菜单项 onClick={复制YAML}>{工具.工具菜单.复制YAML}</菜单项>
                         </下拉菜单>
                     )}
+                    </div>
 
                     {/* 帮助 */}
+                    <div style={{ position: 'relative' }}>
                     <菜单按钮
                         名={工具.帮助}
                         快捷键="H"
@@ -566,6 +644,9 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             >
                                 {工具.帮助菜单.快捷键}
                             </菜单项>
+                            <菜单项 onClick={() => { set显示更新公告(true); set当前菜单(null); }}>
+                                {工具.帮助菜单.更新公告}
+                            </菜单项>
                             <分隔线 />
                             <菜单项 onClick={() => { set显示关于(true); set当前菜单(null); }}>
                                 {工具.帮助菜单.关于}
@@ -573,6 +654,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             <菜单项 onClick={打开仓库}>{工具.帮助菜单.GitHub仓库}</菜单项>
                         </下拉菜单>
                     )}
+                    </div>
                 </div>
 
                 <div style={{ flex: 1 }} />
@@ -677,35 +759,107 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
             {/* 弹窗：快捷键 */}
             {显示快捷键 && (
                 <弹窗 标题={工具.帮助菜单.快捷键标题} onClose={() => set显示快捷键(false)}>
-                    <div style={{ lineHeight: 1.8, fontSize: 13 }}>
-                        <div><strong>{工具.帮助菜单.分组菜单}</strong></div>
-                        <div>F：{工具.文件}</div>
-                        <div>E：{工具.编辑}</div>
-                        <div>V：{工具.视图}</div>
-                        <div>T：{工具.工具}</div>
-                        <div>H：{工具.帮助}</div>
-                        <div>F1：{工具.帮助菜单.快捷键}</div>
+                    <div style={{ fontSize: 13 }}>
+                        {快捷键分组.map(({ 标题, 项 }) => (
+                            <div key={标题} style={{ marginBottom: 14 }}>
+                                <div
+                                    style={{
+                                        fontWeight: 'bold',
+                                        color: '#425466',
+                                        borderBottom: '1px solid #eee',
+                                        paddingBottom: 4,
+                                        marginBottom: 6,
+                                    }}
+                                >
+                                    {标题}
+                                </div>
+                                {项.map(([按键, 说明]) => (
+                                    <div
+                                        key={按键}
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 12,
+                                            lineHeight: 2,
+                                        }}
+                                    >
+                                        <kbd style={快捷键样式}>{按键}</kbd>
+                                        <span>{说明}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                </弹窗>
+            )}
 
-                        <div style={{ marginTop: 12 }}><strong>{工具.帮助菜单.分组编辑器}</strong></div>
-                        <div>Ctrl+S：{工具.帮助菜单.快捷键保存}</div>
-                        <div>Ctrl+Shift+S：{工具.另存为}</div>
-                        <div>Ctrl+O：{工具.帮助菜单.快捷键打开}</div>
-                        <div>Ctrl+N：{工具.帮助菜单.快捷键新建}</div>
-
-                        <div style={{ marginTop: 12 }}><strong>{工具.帮助菜单.分组画布}</strong></div>
-                        <div>Ctrl+Z：{工具.帮助菜单.快捷键撤销}</div>
-                        <div>Ctrl+Y：{工具.帮助菜单.快捷键重做}</div>
-                        <div>Ctrl+C：{工具.帮助菜单.快捷键复制}</div>
-                        <div>Ctrl+X：{工具.帮助菜单.快捷键剪切}</div>
-                        <div>Ctrl+V：{工具.帮助菜单.快捷键粘贴}</div>
-                        <div>Delete：{工具.帮助菜单.快捷键删除}</div>
-                        <div>Ctrl+A：{工具.帮助菜单.快捷键全选}</div>
-
-                        <div style={{ marginTop: 12 }}><strong>{工具.帮助菜单.分组缩放}</strong></div>
-                        <div>Ctrl+滚轮：{工具.帮助菜单.快捷键滚轮缩放}</div>
-                        <div>Ctrl+=：{工具.帮助菜单.快捷键放大}</div>
-                        <div>Ctrl+-：{工具.帮助菜单.快捷键缩小}</div>
-                        <div>Ctrl+0：{工具.帮助菜单.快捷键重置缩放}</div>
+            {/* 弹窗：更新公告 */}
+            {显示更新公告 && (
+                <弹窗 标题={工具.帮助菜单.更新公告标题} onClose={() => set显示更新公告(false)} width={520}>
+                    <div style={{ fontSize: 13, color: '#222' }}>
+                        {更新公告.length === 0 && (
+                            <div style={{ color: '#999' }}>{工具.帮助菜单.更新公告暂无}</div>
+                        )}
+                        {更新公告.map((条) => {
+                            const 是最新 = 条.版本 === 更新公告[0].版本;
+                            const 分区: [string, string[]][] = [
+                                [工具.帮助菜单.更新公告新增, 条.新增],
+                                [工具.帮助菜单.更新公告修复, 条.修复],
+                                [工具.帮助菜单.更新公告改进, 条.改进],
+                            ];
+                            return (
+                                <div
+                                    key={条.版本}
+                                    style={{
+                                        marginBottom: 18,
+                                        paddingBottom: 14,
+                                        borderBottom: '1px solid #eee',
+                                    }}
+                                >
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 8,
+                                            marginBottom: 8,
+                                        }}
+                                    >
+                                        <strong style={{ fontSize: 15 }}>v{条.版本}</strong>
+                                        {是最新 && (
+                                            <span
+                                                style={{
+                                                    fontSize: 11,
+                                                    color: '#fff',
+                                                    background: '#425466',
+                                                    borderRadius: 10,
+                                                    padding: '1px 8px',
+                                                }}
+                                            >
+                                                {工具.帮助菜单.更新公告最新}
+                                            </span>
+                                        )}
+                                        <span style={{ color: '#999', fontSize: 12 }}>{条.日期}</span>
+                                    </div>
+                                    {分区.map(([标签, 条目]) =>
+                                        条目.length === 0 ? null : (
+                                            <div key={标签} style={{ marginBottom: 6 }}>
+                                                <div style={{ color: '#666', fontWeight: 'bold' }}>
+                                                    {标签}
+                                                </div>
+                                                <ul style={{ margin: '2px 0 0', paddingLeft: 20 }}>
+                                                    {条目.map((项) => (
+                                                        <li key={项} style={{ lineHeight: 1.7 }}>{项}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        ),
+                                    )}
+                                </div>
+                            );
+                        })}
+                        <div style={{ color: '#999', fontSize: 12 }}>
+                            {工具.帮助菜单.版本}：{__CIB_VERSION__}
+                        </div>
                     </div>
                 </弹窗>
             )}
@@ -763,12 +917,12 @@ function 菜单按钮({
 }
 
 function 下拉菜单({ children }: { children: React.ReactNode }) {
+    // 外层是与按钮对齐的零尺寸基准点，内层才是真正的菜单；这样菜单的
+    // marginTop 不会反过来把基准点一起推下来。
     return (
+        <div style={{ position: 'absolute', top: '100%', left: 0 }}>
         <div
             style={{
-                position: 'absolute',
-                top: '100%',
-                left: 0,
                 marginTop: 4,
                 background: 'white',
                 color: '#222',
@@ -781,6 +935,7 @@ function 下拉菜单({ children }: { children: React.ReactNode }) {
             }}
         >
             {children}
+        </div>
         </div>
     );
 }
@@ -892,8 +1047,14 @@ function 弹窗({
             onClick={onClose}
         >
             <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={标题}
                 style={{
                     background: 'white',
+                    // main.css 给 body 设了 color:#ffffff，白色面板上必须显式指定文字颜色，
+                    // 否则面板内容会是白底白字（看起来像「对话框是空的」）
+                    color: '#222',
                     borderRadius: 8,
                     padding: 24,
                     minWidth: width ?? 400,
