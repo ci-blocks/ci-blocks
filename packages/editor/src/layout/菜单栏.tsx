@@ -11,6 +11,7 @@ import { 更新公告 } from '../cib/更新公告';
 import { 加载模板列表, 加载模板, type 模板元信息 } from '../templates/加载器';
 import { use语言 } from '../store/语言状态';
 import { 外部积木面板 } from '../components/外部积木面板';
+import { YAML导入面板 } from '../components/YAML导入面板';
 import type { 语言, 语言包 } from '@cib/i18n';
 
 interface Props {
@@ -101,6 +102,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
     const [显示关于, set显示关于] = useState(false);
     const [显示快捷键, set显示快捷键] = useState(false);
     const [显示更新公告, set显示更新公告] = useState(false);
+    const [显示YAML导入, set显示YAML导入] = useState(false);
     const [显示加载外部积木, set显示加载外部积木] = useState(false);
     const [模板列表, set模板列表] = useState<模板元信息[]>([]);
     const 文件输入 = useRef<HTMLInputElement>(null);
@@ -558,6 +560,10 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             </子菜单>
                             <分隔线 />
                             <菜单项 onClick={导出积木JSON}>{工具.导出积木JSON}</菜单项>
+                            <分隔线 />
+                            <菜单项 onClick={() => { set显示YAML导入(true); set当前菜单(null); }}>
+                                {语言包.同步.菜单项}
+                            </菜单项>
                         </下拉菜单>
                     )}
                     </div>
@@ -733,9 +739,8 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                         <img
                             src="/CI-Blocks%20Logo.svg"
                             alt="CI Blocks"
-                            style={{ width: 300, height: 'auto' }}
+                            style={{ width: 300, height: 'auto', marginBottom: 16 }}
                         />
-                        <div><strong style={{ fontSize: 18 }}>CI Blocks</strong></div>
                         <div style={{ color: '#666' }}>{工具.帮助菜单.关于描述}</div>
 
                         {/* 分隔线 */}
@@ -754,6 +759,15 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                         </div>
                     </div>
                 </弹窗>
+            )}
+
+            {/* 弹窗：从 YAML 导入（双向同步） */}
+            {显示YAML导入 && (
+                <YAML导入面板
+                    工作区={工作区}
+                    导入消息={显示提示}
+                    onClose={() => set显示YAML导入(false)}
+                />
             )}
 
             {/* 弹窗：快捷键 */}
@@ -1052,8 +1066,6 @@ function 弹窗({
                 aria-label={标题}
                 style={{
                     background: 'white',
-                    // main.css 给 body 设了 color:#ffffff，白色面板上必须显式指定文字颜色，
-                    // 否则面板内容会是白底白字（看起来像「对话框是空的」）
                     color: '#222',
                     borderRadius: 8,
                     padding: 24,

@@ -167,6 +167,30 @@ export interface 语言包 {
         生成失败: string;
     };
 
+    同步: {
+        菜单项: string;
+        标题: string;
+        说明: string;
+        输入占位: string;
+        从文件读取: string;
+        转换: string;
+        转换中: string;
+        导入到画布: string;
+        导出图纸JSON: string;
+        导入确认: string;
+        已导入: string;
+        解析失败: string;
+        输入为空: string;
+        摘要: string;
+        往返一致: string;
+        往返不一致: string;
+        问题概要: string;
+        无问题: string;
+        请输入YAML: string;
+        图纸预览: string;
+        结果标签: string;
+    };
+
     分类: {
         基础: string;
         门禁: string;
@@ -218,6 +242,11 @@ export interface 语言包 {
         PR需要review: string;          // "PR 需要至少 %1 个 review，当前 %2"
         分支保护提醒: string;          // "提醒：请在仓库 Settings → Branches 配置分支保护规则"
         分支保护检查通过: string;      // "保护分支检查通过"
+        计数来源: string;              // "计数来源"
+        计数范围: string;              // "计数范围"
+        实际值: string;                // "实际值"
+        阈值: string;                  // "阈值"
+        比较: string;                  // "比较"
 
     }
 }
