@@ -7,6 +7,8 @@ import { 初始化右键菜单, 设置右键菜单语言 } from '../blockly/右�
 import { use编辑器 } from '../store/编辑器状态';
 import { use语言 } from '../store/语言状态';
 import type { CIBBlock, IRNode } from '@cib/block-sdk';
+import { 从文本框读名称 } from '@cib/core';
+import { 收集诊断, 收集画布诊断, type 积木诊断 } from '../blockly/诊断';
 import { type 语言包 } from '@cib/i18n';
 
 import * as zhHans from 'blockly/msg/zh-hans';
@@ -25,6 +27,62 @@ const Blockly语言包表: Record<string, any> = {
 
 interface Props {
     工作区: React.MutableRefObject<Blockly.WorkspaceSvg | null>;
+    工作流名称?: string;
+}
+
+const 默认工作流名称 = '未命名工作流';
+
+/**
+ * 把诊断结果反映到画布上：有「错误」的积木加红色警示描边 + tooltip 提示，
+ * 已修好的积木恢复原样。只动 DOM 样式，不改积木定义，避免触发变更事件导致循环。
+ */
+function 标记诊断(工作区: Blockly.WorkspaceSvg, 诊断: 积木诊断[]) {
+    const 有错的积木 = new Map<string, string[]>();
+    for (const d of 诊断) {
+        if (d.级别 !== '错误') continue;
+        const 现有 = 有错的积木.get(d.积木id) ?? [];
+        现有.push(d.消息);
+        有错的积木.set(d.积木id, 现有);
+    }
+
+    const svg = 工作区.getParentSvg() as SVGElement;
+    const 待渲染: string[] = [];
+    for (const 积木 of 工作区.getAllBlocks(false)) {
+        // 积木的 svgGroup_ 在不同渲染阶段可能还没挂上，统一从工作区 svg 里按 data-id 找
+        const 组 = (svg?.querySelector(`[data-id="${积木.id}"]`) as SVGElement | null)
+            ?? ((积木 as any).svgGroup_ as SVGElement | undefined);
+        const 路径 =
+            (组?.querySelector('.blocklyPath') as SVGElement | null) ??
+            ((积木 as any).pathObject_?.svgPath as SVGElement | undefined) ??
+            null;
+        if (!路径) {
+            待渲染.push(积木.id);
+            continue;
+        }
+
+        const 错误列表 = 有错的积木.get(积木.id);
+        if (错误列表 && 错误列表.length > 0) {
+            路径.setAttribute('stroke', '#e74c3c');
+            路径.setAttribute('stroke-width', '4');
+            路径.setAttribute('data-cib-error', '1');
+            积木.setTooltip?.(
+                `${积木.type}\n\n${错误列表.map((m) => `• ${m}`).join('\n')}`,
+            );
+        } else if (路径.getAttribute('data-cib-error') === '1') {
+            路径.removeAttribute('stroke');
+            路径.removeAttribute('stroke-width');
+            路径.removeAttribute('data-cib-error');
+        }
+    }
+
+    // 刚创建/刚载入的积木可能还没渲染出路径，下一帧再补一次标记
+    if (待渲染.length > 0) {
+        requestAnimationFrame(() => {
+            try {
+                标记诊断(工作区, 诊断);
+            } catch {}
+        });
+    }
 }
 
 /**
@@ -73,15 +131,28 @@ function 锁定预览面板缩放(工作区: Blockly.WorkspaceSvg): () => void {
     };
 }
 
-export function 画布({ 工作区 }: Props) {
+export function 画布({ 工作区, 工作流名称 }: Props) {
     const 容器 = useRef<HTMLDivElement>(null);
     const 快照ref = useRef<any>(null);
     const [缩放, set缩放] = useState(0.9);
     const [logo就绪, setLogo就绪] = useState(false);
     const 积木箱 = use编辑器((s) => s.积木箱);
     const setIR = use编辑器((s) => s.setIR);
+    const set诊断 = use编辑器((s) => s.set诊断);
+    const 设置工作流名称 = use编辑器((s) => s.设置工作流名称);
     const 语言包 = use语言((s) => s.语言包);
     const 语言 = use语言((s) => s.语言);
+    // 每次收到「载入图纸」请求就自增，用来触发下面的 effect 重建工作区。
+    // 用订阅而不是 selector：这样即使图纸对象相同也能触发重建。
+    const [载入版本, set载入版本] = useState(0);
+
+    useEffect(() => {
+        return use编辑器.subscribe((状态, 上一状态) => {
+            if (状态.待载入图纸 && 状态.待载入图纸 !== 上一状态.待载入图纸) {
+                set载入版本((v) => v + 1);
+            }
+        });
+    }, []);
 
     useEffect(() => {
         if (积木箱.length === 0) return;
@@ -94,14 +165,25 @@ export function 画布({ 工作区 }: Props) {
         初始化右键菜单();
 
         let 快照 = 快照ref.current;
+        // 有待载入的图纸（例如从 YAML 导入）时，以图纸为准重新建工作区，
+        // 否则会用旧快照把「当前画布」恢复回来、把图纸覆盖掉。
+        const 图纸 = use编辑器.getState().消费待载入图纸();
         if (工作区.current) {
-            try {
-                快照 = Blockly.serialization.workspaces.save(工作区.current);
-            } catch (e) {
-                console.warn('保存工作区失败：', e);
+            if (图纸) {
+                // 直接作废：不保存快照
+                工作区.current.dispose();
+                工作区.current = null;
+                快照 = null;
+                快照ref.current = null;
+            } else {
+                try {
+                    快照 = Blockly.serialization.workspaces.save(工作区.current);
+                } catch (e) {
+                    console.warn('保存工作区失败：', e);
+                }
+                工作区.current.dispose();
+                工作区.current = null;
             }
-            工作区.current.dispose();
-            工作区.current = null;
         }
 
         容器.current.innerHTML = '';
@@ -137,6 +219,26 @@ export function 画布({ 工作区 }: Props) {
                     } catch {}
                 }
             }
+        }
+
+        // 载入外部图纸（从 YAML 导入 / 打开文件等）
+        if (图纸) {
+            try {
+                Blockly.serialization.workspaces.load(图纸 as any, ws);
+            } catch (e) {
+                console.warn('载入积木图纸失败：', e);
+            }
+            for (const b of ws.getAllBlocks(false)) {
+                if (b.type === 'cib/build' && typeof (b as any).updateShape_ === 'function') {
+                    try {
+                        const 工具链 = b.getFieldValue('工具链');
+                        (b as any).updateShape_(工具链);
+                    } catch {}
+                }
+            }
+            try {
+                Blockly.svgResize(ws);
+            } catch {}
         }
 
         // 初始居中 + 显示 logo
@@ -176,6 +278,37 @@ export function 画布({ 工作区 }: Props) {
 
             setIR(nodes);
 
+            // ===== 诊断：积木自身校验 + 画布级校验，并把有错误的积木标红 =====
+            try {
+                const 文案 = 语言包.画布校验;
+                const 全部积木 = 当前ws.getAllBlocks(false) as any[];
+                const 诊断 = [
+                    ...收集诊断(
+                        全部积木,
+                        (type) => 积木箱.find((b) => b.id === type),
+                        文案,
+                    ),
+                    ...收集画布诊断(
+                        全部积木,
+                        (type) => 积木箱.find((b) => b.id === type),
+                        文案,
+                    ),
+                ];
+                set诊断(诊断);
+                标记诊断(当前ws, 诊断);
+            } catch (e) {
+                console.warn('积木诊断失败：', e);
+            }
+
+            // 工作流名称由画布上的「名称：…」文本框承载，读回后同步给预览栏
+            const 名称框 = 当前ws
+                .getTopBlocks(false)
+                .find((b) => b.type === 'cib/text-note' && 从文本框读名称(b.getFieldValue('内容')));
+            if (名称框) {
+                const 名称 = 从文本框读名称(名称框.getFieldValue('内容'));
+                if (名称) 设置工作流名称(名称);
+            }
+
             try {
                 快照ref.current = Blockly.serialization.workspaces.save(当前ws);
             } catch {}
@@ -214,18 +347,22 @@ export function 画布({ 工作区 }: Props) {
         ws.addChangeListener(变更处理);
         更新();
 
+        // 把真实工作区挂到 window，便于自动化测试 / 控制台排障时拿到实例
+        (window as any).__CIB_WORKSPACE__ = ws;
+
         const 自适应 = () => Blockly.svgResize(ws);
         window.addEventListener('resize', 自适应);
 
         return () => {
             window.removeEventListener('resize', 自适应);
+            if ((window as any).__CIB_WORKSPACE__ === ws) (window as any).__CIB_WORKSPACE__ = null;
             解除预览面板锁定();
             if (动画帧) cancelAnimationFrame(动画帧);
             if (防抖定时) clearTimeout(防抖定时);
             // 版本自增，让所有在途的异步结果作废
             更新版本++;
         };
-    }, [积木箱, 语言]);
+    }, [积木箱, 语言, 载入版本]);
 
     return (
         <div style={{ position: 'absolute', inset: 0 }}>

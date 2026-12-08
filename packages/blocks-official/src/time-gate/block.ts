@@ -74,6 +74,14 @@ export const 时间铡刀 = 定义积木<时间铡刀输入>({
             问题.push({ 级别: '错误' as const, 消息: '基准时间不能为空' });
         } else if (Number.isNaN(Date.parse(输入.基准时间))) {
             问题.push({ 级别: '错误' as const, 消息: `基准时间格式非法：${输入.基准时间}` });
+        } else if (Date.parse(输入.基准时间) < Date.now()) {
+            // 语法合法，但过去的时间做条件多半没意义，提示用户确认。
+            // 具体提示文案由编辑器按界面语言补全（见 blockly/诊断.ts）。
+            问题.push({
+                级别: '警告' as const,
+                消息: '基准时间已经过去',
+                基准时间: 输入.基准时间,
+            } as any);
         }
         return 问题;
     },

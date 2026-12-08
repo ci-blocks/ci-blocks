@@ -7,7 +7,7 @@ import {
     导出JSON文件,
 } from '../cib/保存';
 import { 读取CIB文件, 应用CIB到工作区 } from '../cib/读取';
-import { 更新公告 } from '../cib/更新公告';
+import { 取更新公告 } from '../cib/更新公告';
 import { 加载模板列表, 加载模板, type 模板元信息 } from '../templates/加载器';
 import { use语言 } from '../store/语言状态';
 import { 外部积木面板 } from '../components/外部积木面板';
@@ -109,6 +109,8 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
     const 语言 = use语言((s) => s.语言);
     const 设置语言 = use语言((s) => s.设置语言);
     const 语言包 = use语言((s) => s.语言包);
+    // 更新公告随界面语言切换
+    const 更新公告列表 = 取更新公告(语言);
     const 菜单容器 = useRef<HTMLDivElement>(null);
 
     const 工具 = 语言包.工具栏;
@@ -537,7 +539,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             <菜单项 onClick={新建} 快捷键="Ctrl+N">{工具.新建}</菜单项>
                             <子菜单 名={工具.工具菜单.从模板新建}>
                                 {模板列表.length === 0 ? (
-                                    <菜单项 onClick={() => {}}>{工具.无模板}</菜单项>
+                                    <菜单项 onClick={() => {}}>{工具.工具菜单.无模板}</菜单项>
                                 ) : (
                                     模板列表.map((t) => (
                                         <菜单项 key={t.id} onClick={() => 从模板新建(t.文件, t.名称)}>
@@ -811,11 +813,11 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
             {显示更新公告 && (
                 <弹窗 标题={工具.帮助菜单.更新公告标题} onClose={() => set显示更新公告(false)} width={520}>
                     <div style={{ fontSize: 13, color: '#222' }}>
-                        {更新公告.length === 0 && (
+                        {更新公告列表.length === 0 && (
                             <div style={{ color: '#999' }}>{工具.帮助菜单.更新公告暂无}</div>
                         )}
-                        {更新公告.map((条) => {
-                            const 是最新 = 条.版本 === 更新公告[0].版本;
+                        {更新公告列表.map((条) => {
+                            const 是最新 = 条.版本 === 更新公告列表[0].版本;
                             const 分区: [string, string[]][] = [
                                 [工具.帮助菜单.更新公告新增, 条.新增],
                                 [工具.帮助菜单.更新公告修复, 条.修复],

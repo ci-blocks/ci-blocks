@@ -166,7 +166,19 @@ export const enUS: 语言包 = {
     平台CircleCI: 'CircleCI',
     平台Jenkins: 'Jenkins',
     生成失败: 'Generation failed',
+    问题标题: 'Configuration issues',
+    错误: 'errors',
+    警告: 'warnings',
   },
+    画布校验: {
+        不存在依赖: 'Depends on job %1, which does not exist. Available jobs: %2',
+        没有作业: 'The canvas has no jobs yet, so the generated YAML does nothing',
+        默认依赖失败: 'Auto-chaining failed: job %2 does not exist, running without it',
+        重复作业: 'Several blocks would create job %1; they will overwrite each other in the YAML',
+        无: 'none',
+        时间已过去: 'Base time %1 is already in the past; this time condition may be meaningless'
+    },
+
 
  同步: {
    菜单项: 'Import from YAML…',

@@ -165,6 +165,19 @@ export interface 语言包 {
         平台CircleCI: string;
         平台Jenkins: string;
         生成失败: string;
+        问题标题: string;
+        错误: string;
+        警告: string;
+    };
+
+    /** 画布级校验文案（跨积木） */
+    画布校验: {
+        不存在依赖: string;
+        没有作业: string;
+        默认依赖失败: string;
+        重复作业: string;
+        无: string;
+        时间已过去: string;
     };
 
     同步: {

@@ -1,4 +1,5 @@
 import { 定义积木, type IRNode, type IR步骤 } from '@cib/block-sdk';
+import { 生成安装步骤, 安装配置问题, 安装字段, type 安装方式 } from '../shared/安装依赖';
 
 export interface 成品校验输入 {
     测试命令: string;
@@ -6,6 +7,8 @@ export interface 成品校验输入 {
     超时分钟?: string;
     上传报告: '是' | '否';
     报告路径?: string;
+    安装依赖?: 安装方式;
+    安装命令?: string;
 }
 
 export const 成品校验 = 定义积木<成品校验输入>({
@@ -53,6 +56,7 @@ export const 成品校验 = 定义积木<成品校验输入>({
             默认: 'build/reports/tests/',
             说明: '测试报告目录，如 build/reports/tests/',
         },
+        ...安装字段,
     ],
     生成IR: (输入): IRNode[] => {
         const 命令 = 输入.测试命令 ?? 'npm test';
@@ -71,7 +75,10 @@ export const 成品校验 = 定义积木<成品校验输入>({
             uses: 'actions/checkout@v4',
         });
 
-        // 2. 运行测试
+        // 2. 可选：先装依赖（前面没有「自动编译」时必须）
+        步骤.push(...生成安装步骤({ 安装依赖: 输入.安装依赖, 安装命令: 输入.安装命令, 工作目录: 目录 }));
+
+        // 3. 运行测试
         步骤.push({
             kind: '步骤',
             keyword: '运行测试',
@@ -81,7 +88,7 @@ export const 成品校验 = 定义积木<成品校验输入>({
             timeout: 超时,
         });
 
-        // 3. 上传报告
+        // 4. 上传报告
         if (上传 === '是') {
             步骤.push({
                 kind: '步骤',
@@ -118,6 +125,7 @@ export const 成品校验 = 定义积木<成品校验输入>({
         if (输入.上传报告 === '是' && !输入.报告路径?.trim()) {
             问题.push({ 级别: '错误' as const, 消息: '上传报告时，报告路径不能为空' });
         }
+        问题.push(...安装配置问题({ 安装依赖: 输入.安装依赖, 安装命令: 输入.安装命令 }));
         return 问题;
     },
 });

@@ -125,6 +125,11 @@ function 注册自动编译积木(block: CIBBlock<any>, 包: 语言包) {
                 .appendField(`${字段名('工作目录')}:`)
                 .appendField(new Blockly.FieldTextInput('.'), '工作目录');
 
+            // 「依赖的作业」：留空按画布顺序默认串行
+            this.appendDummyInput('依赖行')
+                .appendField(`${字段名('依赖的作业')}:`)
+                .appendField(new Blockly.FieldTextInput(''), '依赖的作业');
+
             this.setPreviousStatement(true, null);
             this.setNextStatement(true, null);
             this.setColour(颜色);
@@ -488,6 +493,15 @@ function 生成定义(block: CIBBlock<any>, 包: 语言包): any {
     定义.args0 = [];
 
     let 行号 = 0;
+    // 「依赖的作业」：留空时按画布顺序默认串行；填了则只依赖列出的作业
+    if (block.category !== '门禁') {
+        行号 += 1;
+        定义[`message${行号}`] = `${取字段名(包, block.id, '依赖的作业', '依赖的作业')}: %1`;
+        定义[`args${行号}`] = [
+            { type: 'field_input', name: '依赖的作业', text: '' },
+        ];
+    }
+
     for (const f of 字段列表) {
         const 字段显示名 = 取字段名(包, block.id, f.键, f.键);
         if (f.类型 === '日期时间') {
