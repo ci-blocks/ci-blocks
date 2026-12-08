@@ -43,6 +43,28 @@ function 读字段(
     return 输入;
 }
 
+/** 读取「依赖的作业」字段：逗号/空格分隔的作业 id；留空返回 undefined */
+function 读依赖字段(block: Blockly.Block): string[] | undefined {
+    let 原值: string | undefined;
+    try {
+        原值 = block.getFieldValue('依赖的作业');
+    } catch {
+        return undefined;
+    }
+    if (!原值?.trim()) return undefined;
+    const 列表 = 原值
+        .split(/[,，\s]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    return 列表.length > 0 ? 列表 : undefined;
+}
+
+/** 把「依赖的作业」写在该积木生成的第一个作业上（其余节点忽略） */
+function 应用依赖(irs: IRNode[], 依赖: string[]): void {
+    const 作业 = irs.find((n) => n.kind === '作业') as { needs?: string[] } | undefined;
+    if (作业) 作业.needs = [...依赖];
+}
+
 /** 从 IR 列表里，找最后一个"业务作业"的 job id（门禁不算） */
 function 取最后一个业务作业Id(irs: IRNode[]): string | null {
     for (let i = irs.length - 1; i >= 0; i--) {
@@ -86,9 +108,12 @@ async function 读语句块IR(
         const 定义 = 找积木(当前.type);
         if (定义) {
             const 子输入 = 读字段(当前, 定义.schema);
+            // 「依赖的作业」作用在当前积木生成的第一个作业上
+            const 依赖 = 读依赖字段(当前);
             try {
                 // ★ 统一 await
                 const irs = await Promise.resolve(定义.生成IR(子输入, { 工作流名称 }));
+                if (依赖) 应用依赖(irs, 依赖);
                 for (const ir of irs) {
                     if (ir.kind === '触发器') {
                         const 内分支 = await 读语句块IR(当前, '分支块', 找积木, 工作流名称);
@@ -145,9 +170,11 @@ async function 处理顶层链(
         const 定义 = 找积木(当前.type);
         if (定义) {
             const 输入 = 读字段(当前, 定义.schema);
+            const 依赖 = 读依赖字段(当前);
             try {
                 // ★ 统一 await
                 const irs = await Promise.resolve(定义.生成IR(输入, { 工作流名称 }));
+                if (依赖) 应用依赖(irs, 依赖);
                 for (const ir of irs) {
                     if (ir.kind === '触发器') {
                         const 分支IRs = await 读语句块IR(当前, '分支块', 找积木, 工作流名称);

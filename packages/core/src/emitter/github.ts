@@ -36,13 +36,53 @@ function 填(模板: string, ...参数: string[]): string {
 function 生成门禁步骤(门禁: IR门禁, 序号: number, 包: 语言包): IR步骤 {
     const L = 包.CI日志;
     switch (门禁.blockId) {
-        case 'cib/time-gate':
+        // 时间铡刀现在只以「条件」形态存在（cib/time-gate 生成 IR条件）。
+        // 旧版的「门禁」形态已下线，这里不再输出占位用的 echo，改为明确地失败，
+        // 避免生成一条"看起来通过、其实什么都没检查"的假门禁。
+        case 'cib/time-gate': {
+            const 比较 = (门禁.参数['比较'] as string) ?? '之后';
+            const 基准 = (门禁.参数['基准时间'] as string) ?? '';
+            const 时区 = (门禁.参数['时区'] as string) ?? 'UTC+08:00';
+            const 纯时间 = 基准.replace(/Z$/, '').replace(/[+-]\d{2}:\d{2}$/, '');
+            const posixTZ = 转PosixTZ(时区);
+            const 运算符 = 比较 === '之前' ? '-lt' : '-gt';
+            const 描述 = 比较 === '之前' ? L.时间之前 : L.时间之后;
+
             return {
                 kind: '步骤',
-                keyword: 门禁.keyword,
-                name: 填(L.门禁, String(序号), 门禁.keyword),
-                run: `echo "时间铡刀已改为条件积木"`,
+                keyword: '时间铡刀',
+                name: 填(L.时间检查, String(序号)),
+                env: { CIB_TZ: posixTZ, CIB_TZ_LABEL: 时区 },
+                run: [
+                    `BASE_RAW="${纯时间}"`,
+                    'TZ_TARGET="${CIB_TZ}"',
+                    '',
+                    'if [ "$TZ_TARGET" = "UTC" ]; then',
+                    '  BASE="${BASE_RAW}Z"',
+                    'else',
+                    '  BASE="${BASE_RAW}"',
+                    'fi',
+                    '',
+                    'BASE_EPOCH=$(TZ="$TZ_TARGET" date -d "$BASE" +%s 2>/dev/null \\',
+                    '  || TZ="$TZ_TARGET" date -j -f "%Y-%m-%dT%H:%M:%S" "$BASE_RAW" +%s 2>/dev/null \\',
+                    '  || echo "")',
+                    '',
+                    'if [ -z "$BASE_EPOCH" ]; then',
+                    `  echo "::error::${填(L.无法解析基准时间, '$BASE_RAW', '$CIB_TZ_LABEL')}"`,
+                    '  exit 1',
+                    'fi',
+                    '',
+                    'NOW_EPOCH=$(date -u +%s)',
+                    '',
+                    `if [ "$NOW_EPOCH" ${运算符} "$BASE_EPOCH" ]; then`,
+                    `  echo "::error::${描述}"`,
+                    '  exit 1',
+                    'fi',
+                    '',
+                    `echo "${填(L.条件不成立跳过, 描述)}"`,
+                ].join('\n'),
             };
+        }
 
         case 'cib/ownership-guard': {
             const 负责人表 = (门禁.参数['负责人表'] as string) ?? '';
@@ -531,8 +571,9 @@ function 作业转YAML(
     作业: IR作业,
     额外?: { needs?: string[]; if?: string },
 ): Record<string, unknown> {
+    const needs = 额外?.needs ?? 作业.needs;
     return {
-        ...((额外?.needs ?? 作业.needs) ? { needs: 额外?.needs ?? 作业.needs } : {}),
+        ...(needs && needs.length > 0 ? { needs } : {}),
         ...(额外?.if ? { if: 额外.if } : {}),
         ...(作业.environment ? { environment: 作业.environment } : {}),
         'runs-on': 作业.运行环境,
@@ -690,10 +731,62 @@ export function 生成GitHubYAML(
     }
 
     // ========== 普通作业 ==========
+    // 依赖顺序：
+    //   1. 积木显式声明了 needs → 用声明的；
+    //   2. 否则默认依赖「画布上紧挨着的上一个作业」，让校验类积木天然排在
+    //      构建之后（构建还没跑完就开始测试是没有任何意义的）；
+    //   3. 声明了不存在的作业 → 忽略该依赖并告警，避免生成必然失败的 YAML。
+    // 条件作业 / 判定作业这两个集合会在下面继续写入，判断「是否真的是上游」时要算进去。
+    const 条件作业Id集 = new Set<string>();
+    for (const { 条件, 序号 } of 所有条件) {
+        for (const [j, n] of 条件.条件成立时执行.entries()) {
+            if (n.kind === '作业') 条件作业Id集.add(n.id || `cond_${序号}_${j + 1}`);
+        }
+    }
+
+    const 待定依赖: { id: string; 声明: string[] | undefined }[] = [];
     let 序号 = 0;
+
     for (const 节点 of 作业节点) {
         const id = 节点.id || `job_${++序号}`;
-        jobs[id] = 作业转YAML(节点);
+        // needs 由下面的依赖处理统一写入，这里不带，避免无效依赖被原样输出
+        jobs[id] = 作业转YAML({ ...节点, needs: undefined });
+        待定依赖.push({ id, 声明: 节点.needs });
+    }
+
+    const 已知作业Id = new Set([...Object.keys(jobs), ...条件作业Id集]);
+    // 判定作业在下面「判定」阶段才生成，先按同样规则算出它们的 id，
+    // 免得用户显式依赖某个判定作业时被误判成「不存在」。
+    const 判定序号预演 = { 值: 0 };
+    for (const 判定 of 判定节点) {
+        for (const 节点 of [...判定.通过时, ...判定.失败时]) {
+            if (节点.kind === '作业') {
+                已知作业Id.add(节点.id || `判定_${++判定序号预演.值}`);
+            }
+        }
+    }
+
+    let 默认上游: string | null = null;
+    for (const { id, 声明 } of 待定依赖) {
+        let 依赖: string[] | null = null;
+        if (声明 && 声明.length > 0) {
+            依赖 = 声明.filter((d) => {
+                if (d === id) {
+                    console.warn(`作业「${id}」不能依赖自己，已忽略该依赖`);
+                    return false;
+                }
+                if (!已知作业Id.has(d)) {
+                    console.warn(`作业「${id}」依赖了不存在的作业「${d}」，已忽略该依赖`);
+                    return false;
+                }
+                return true;
+            });
+            if (依赖.length === 0) 依赖 = null;
+        } else if (默认上游) {
+            依赖 = [默认上游];
+        }
+        if (依赖) (jobs[id] as Record<string, unknown>).needs = 依赖;
+        默认上游 = id;
     }
 
     // ========== 判定 ==========

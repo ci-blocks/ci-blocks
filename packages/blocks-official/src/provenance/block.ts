@@ -1,4 +1,5 @@
 import { 定义积木, type IRNode, type IR步骤 } from '@cib/block-sdk';
+import { 生成安装步骤, 安装配置问题, 安装字段, type 安装方式 } from '../shared/安装依赖';
 
 export interface 追根溯源输入 {
     校验命令: string;
@@ -7,6 +8,8 @@ export interface 追根溯源输入 {
     上传证据: '是' | '否';
     证据路径?: string;
     失败动作: '拒绝' | '仅告警';
+    安装依赖?: 安装方式;
+    安装命令?: string;
 }
 
 export const 追根溯源 = 定义积木<追根溯源输入>({
@@ -60,6 +63,7 @@ export const 追根溯源 = 定义积木<追根溯源输入>({
             选项: ['拒绝', '仅告警'],
             默认: '拒绝',
         },
+        ...安装字段,
     ],
     生成IR: (输入): IRNode[] => {
         const 命令 = 输入.校验命令 ?? 'python scripts/verify_data.py';
@@ -80,7 +84,10 @@ export const 追根溯源 = 定义积木<追根溯源输入>({
             with: { 'fetch-depth': 0 },
         });
 
-        // 2. 校验
+        // 2. 可选：先装依赖
+        步骤.push(...生成安装步骤({ 安装依赖: 输入.安装依赖, 安装命令: 输入.安装命令, 工作目录: 目录 }));
+
+        // 3. 校验
         步骤.push({
             kind: '步骤',
             keyword: '追根溯源校验',
@@ -148,6 +155,7 @@ export const 追根溯源 = 定义积木<追根溯源输入>({
         if (输入.上传证据 === '是' && !输入.证据路径?.trim()) {
             问题.push({ 级别: '错误' as const, 消息: '上传证据时，证据路径不能为空' });
         }
+        问题.push(...安装配置问题({ 安装依赖: 输入.安装依赖, 安装命令: 输入.安装命令 }));
         return 问题;
     },
 });
