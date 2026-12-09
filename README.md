@@ -1,5 +1,5 @@
 # CI Blocks（CI 积木）
-## Ver. 0.5.0
+## Ver. 0.5.1
 
 > 用搭积木的方式生成 CI 脚本。让"配 CI"从填坑变成玩乐高。
 
@@ -57,23 +57,45 @@ CI Blocks 是一个可视化的 CI 配置生成器。你在画布上拖拽积木
 环境要求：
 
 - Node.js >= 18
-- pnpm >= 9
 
 安装：
 
 ```bash
 git clone https://github.com/<your-org>/ci-blocks.git
 cd ci-blocks
-pnpm install
 ```
 
-启动编辑器：
+### 一键启动（推荐）
 
-```bash
-pnpm dev
-```
+项目根目录提供了各平台的启动脚本，会自动安装依赖、生成积木索引并启动编辑器：
+
+| 平台 | 启动方式 |
+|---|---|
+| Windows | 双击 `start.bat`，或在终端执行 `start.bat` |
+| macOS | 双击 `start.command`，或在终端执行 `./start.sh` |
+| Linux | 在终端执行 `./start.sh` |
 
 浏览器打开 http://127.0.0.1:5173
+
+常用参数（三个脚本通用）：
+
+```bash
+start.bat --port 5199      # 指定端口
+start.bat --build          # 生产构建后启动预览
+start.bat --installer npm  # 强制用 npm 安装依赖
+start.bat --skip-install   # 跳过安装依赖
+start.bat --check          # 只检查环境
+```
+
+`start.bat` / `start.sh` / `start.command` 只负责找到 Node.js 并检查版本，
+其余工作由 `start.mjs` 完成。也可以直接运行 `node start.mjs`。
+
+### 手动安装
+
+```bash
+pnpm install
+pnpm dev
+```
 
 跑一次核心演示：
 

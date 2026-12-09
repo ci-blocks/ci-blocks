@@ -343,7 +343,24 @@ export const enUS: 语言包 = {
       },
       选项: { 是: 'Yes', 否: 'No' },
     },
-    'cib/audit': {
+    'cib/test-report': {
+      keyword: 'Test Report',
+      描述: 'Generates framework-specific commands, parses JUnit / JSON reports and uploads coverage',
+      字段: {
+        测试框架: 'Framework',
+        测试命令: 'Test Command',
+        安装依赖: 'Install Dependencies',
+        安装命令: 'Install Command',
+        工作目录: 'Working Directory',
+        超时分钟: 'Timeout (min)',
+        上传报告: 'Upload Report',
+        失败动作: 'On Failure',
+      },
+      选项: {
+        是: 'Yes', 否: 'No', 拒绝: 'Fail', 仅告警: 'Warn only',
+        不安装: 'None', 自定义: 'Custom',
+      },
+    },    'cib/audit': {
       keyword: 'Audit Log',
       描述: 'Log key CI information; no more arguing about who did what',
       字段: {

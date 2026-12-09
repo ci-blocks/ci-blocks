@@ -1,5 +1,8 @@
-import { 定义积木, type IRNode, type IR步骤 } from '@cib/block-sdk';
+import { 定义积木, type IRNode, type IR步骤, type 生成上下文 } from '@cib/block-sdk';
 import { 生成安装步骤, 安装配置问题, 安装字段, type 安装方式 } from '../shared/安装依赖';
+
+/** 允许排在「成品校验」前面的积木（只有自动编译） */
+export const 校验前置积木 = ['cib/build'] as const;
 
 export interface 成品校验输入 {
     测试命令: string;
@@ -15,13 +18,13 @@ export const 成品校验 = 定义积木<成品校验输入>({
     id: 'cib/test',
     keyword: '成品校验',
     aliases: ['测试', '校验', 'test'],
-    version: '0.1.0',
+    version: '1.1.0',
     category: '校验',
     meta: {
         icon: '✅',
         author: 'CIB 官方',
         license: 'MIT',
-        描述: '在干净环境里跑测试，专治"我本地测过了"',
+        描述: '在干净环境里跑测试，专治"我本地测过了"（会自动接在画布上的「自动编译」之后）',
         tags: ['测试', 'test', '校验'],
     },
     schema: [
@@ -58,7 +61,7 @@ export const 成品校验 = 定义积木<成品校验输入>({
         },
         ...安装字段,
     ],
-    生成IR: (输入): IRNode[] => {
+    生成IR: (输入, 上下文?: 生成上下文): IRNode[] => {
         const 命令 = 输入.测试命令 ?? 'npm test';
         const 目录 = 输入.工作目录 ?? '.';
         const 超时 = parseInt(输入.超时分钟 ?? '10', 10) || 10;
@@ -103,15 +106,32 @@ export const 成品校验 = 定义积木<成品校验输入>({
             });
         }
 
-        return [
-            {
-                kind: '作业',
-                id: 'test',
-                keyword: '成品校验',
-                运行环境: 'ubuntu-latest',
-                步骤,
-            },
-        ];
+        const 作业: IRNode = {
+            kind: '作业',
+            id: 'test',
+            keyword: '成品校验',
+            运行环境: 'ubuntu-latest',
+            步骤,
+        };
+
+        // 依赖由编辑器按「画布上紧邻的上一个积木」自动填入（见 工作区转IR.ts）。
+        // 这里只负责判断前面那块积木合不合法，不合法就报错。
+        if (上下文) {
+            const 前一块 = 上下文.前一个积木类型;
+            const 合法 = 前一块 !== undefined && (校验前置积木 as readonly string[]).includes(前一块);
+            if (!合法) {
+                (作业 as any).诊断 = [
+                    {
+                        级别: '错误',
+                        消息: 前一块 === undefined
+                            ? '「成品校验」必须紧跟在「自动编译」之后；前面没有积木'
+                            : `「成品校验」必须紧跟在「自动编译」之后，当前前面是「${前一块}」`,
+                    },
+                ];
+            }
+        }
+
+        return [作业];
     },
     校验: (输入) => {
         const 问题 = [];

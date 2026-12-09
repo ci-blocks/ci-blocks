@@ -22,6 +22,8 @@ export interface IR步骤 {
     kind: '步骤';
     keyword: string;
     name: string;
+    /** 步骤 id，用于后续通过 steps.<id>.outputs 引用 */
+    id?: string;
     uses?: string;
     run?: string;
     with?: Record<string, unknown>;
@@ -43,6 +45,8 @@ export interface IR作业 {
         name: string;
         url?: string;
     };
+    /** 生成时发现的问题，由编辑器收集成界面诊断（如「成品校验」前面不是自动编译） */
+    诊断?: { 级别: '错误' | '警告'; 消息: string }[];
 }
 
 export interface IR触发器 {
@@ -88,6 +92,10 @@ export interface 字段描述 {
 
 export interface 生成上下文 {
     工作流名称: string;
+    /** 画布上紧邻在当前积木前面的那一块积木的类型（没有则为 undefined） */
+    前一个积木类型?: string;
+    /** 画布上紧邻在当前积木前面的那一块积木所生成的作业 id */
+    前一个作业Id?: string;
 }
 
 export interface 诊断 {
