@@ -12,6 +12,7 @@ import { 工作流判定条件 } from './if-workflow/block';
 import { 越权控制 } from './ownership-guard/block';
 import { 追根溯源 } from './provenance/block';
 import { 成品校验 } from './test/block';
+import { 解析测试报告 } from './test-report/block';
 import { 文本框 } from './text-note/block';
 import { 时间铡刀 } from './time-gate/block';
 
@@ -39,6 +40,8 @@ export { 追根溯源 };
 export type { 追根溯源输入 } from './provenance/block';
 export { 成品校验 };
 export type { 成品校验输入 } from './test/block';
+export { 解析测试报告 };
+export type { 解析测试报告输入 } from './test-report/block';
 export { 文本框 };
 export type { 文本框输入 } from './text-note/block';
 export { 时间铡刀 };
@@ -58,6 +61,7 @@ export const 所有积木 = [
   越权控制,
   追根溯源,
   成品校验,
+  解析测试报告,
   文本框,
   时间铡刀,
 ];

@@ -7,6 +7,7 @@ import type {
     IR判定,
     IR条件,
 } from '@cib/block-sdk';
+import type { 积木诊断 } from './诊断';
 
 /** 无过滤事件 */
 const 无过滤事件 = new Set(['workflow_dispatch', 'schedule']);
@@ -43,28 +44,48 @@ function 读字段(
     return 输入;
 }
 
-/** 读取「依赖的作业」字段：逗号/空格分隔的作业 id；留空返回 undefined */
-function 读依赖字段(block: Blockly.Block): string[] | undefined {
-    let 原值: string | undefined;
-    try {
-        原值 = block.getFieldValue('依赖的作业');
-    } catch {
-        return undefined;
-    }
-    if (!原值?.trim()) return undefined;
-    const 列表 = 原值
-        .split(/[,，\s]+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-    return 列表.length > 0 ? 列表 : undefined;
-}
-
-/** 把「依赖的作业」写在该积木生成的第一个作业上（其余节点忽略） */
+/** 把依赖写在该积木生成的第一个作业上（其余节点忽略） */
 function 应用依赖(irs: IRNode[], 依赖: string[]): void {
     const 作业 = irs.find((n) => n.kind === '作业') as { needs?: string[] } | undefined;
     if (作业) 作业.needs = [...依赖];
 }
 
+/**
+ * 自动推导依赖（不再有手填的「依赖的作业」字段）：
+ *
+ *   - 「成品校验」必须紧跟「自动编译」，因此只依赖前一块积木生成的作业；
+ *     前一块不合法时不写 needs，由积木自身给出错误诊断（画布标红）。
+ *   - 其它作业积木不写 needs，交给 emitter 按画布顺序默认串行。
+ *
+ * 返回这块积木生成的作业 id，供下一块积木使用。
+ */
+function 连接依赖(积木: Blockly.Block, irs: IRNode[], 前一作业Id: string | null): string | null {
+    const 作业 = irs.find((n) => n.kind === '作业') as { needs?: string[]; id: string } | undefined;
+
+    if (积木.type === 'cib/test') {
+        const 前一块 = 积木.getPreviousBlock();
+        if (前一块?.type === 'cib/build' && 前一作业Id) {
+            应用依赖(irs, [前一作业Id]);
+        }
+    }
+
+    return 作业?.id ?? null;
+}
+
+/**
+ * 把积木生成 IR 时产生的诊断（如「成品校验」前面不是自动编译）
+ * 收进 收集器，并补上该积木的 id，便于画布标红。
+ */
+function 收集生成诊断(irs: IRNode[], 积木: Blockly.Block, 收集器?: 积木诊断[]): void {
+    if (!收集器) return;
+    for (const ir of irs) {
+        const 诊断列表 = (ir as { 诊断?: { 级别: '错误' | '警告'; 消息: string }[] }).诊断;
+        if (!诊断列表) continue;
+        for (const d of 诊断列表) {
+            收集器.push({ ...d, 积木id: 积木.id, 积木类型: 积木.type });
+        }
+    }
+}
 /** 从 IR 列表里，找最后一个"业务作业"的 job id（门禁不算） */
 function 取最后一个业务作业Id(irs: IRNode[]): string | null {
     for (let i = irs.length - 1; i >= 0; i--) {
@@ -99,6 +120,7 @@ async function 读语句块IR(
     inputName: string,
     找积木: (id: string) => CIBBlock<any> | undefined,
     工作流名称: string,
+    诊断收集器?: 积木诊断[],
 ): Promise<IRNode[]> {
     const 结果: IRNode[] = [];
     let 当前 = block.getInputTargetBlock(inputName);
@@ -108,16 +130,22 @@ async function 读语句块IR(
         const 定义 = 找积木(当前.type);
         if (定义) {
             const 子输入 = 读字段(当前, 定义.schema);
-            // 「依赖的作业」作用在当前积木生成的第一个作业上
-            const 依赖 = 读依赖字段(当前);
             try {
                 // ★ 统一 await
-                const irs = await Promise.resolve(定义.生成IR(子输入, { 工作流名称 }));
-                if (依赖) 应用依赖(irs, 依赖);
+                const irs: IRNode[] = await Promise.resolve(
+                    定义.生成IR(子输入, {
+                        工作流名称,
+                        前一个积木类型: 当前.getPreviousBlock()?.type,
+                        前一个作业Id: 上一个JobId ?? undefined,
+                    }),
+                );
+                const 本作业Id = 连接依赖(当前, irs, 上一个JobId);
+                if (本作业Id) 上一个JobId = 本作业Id;
+                收集生成诊断(irs, 当前, 诊断收集器);
                 for (const ir of irs) {
                     if (ir.kind === '触发器') {
-                        const 内分支 = await 读语句块IR(当前, '分支块', 找积木, 工作流名称);
-                        const 内作业 = await 读语句块IR(当前, '作业块', 找积木, 工作流名称);
+                        const 内分支 = await 读语句块IR(当前, '分支块', 找积木, 工作流名称, 诊断收集器);
+                        const 内作业 = await 读语句块IR(当前, '作业块', 找积木, 工作流名称, 诊断收集器);
                         const 合并后 = 处理触发器(ir as IR触发器, 内分支, (ir as IR触发器).事件);
                         结果.push(合并后);
                         结果.push(...内作业);
@@ -126,8 +154,8 @@ async function 读语句块IR(
                         if (id) 上一个JobId = id;
                     } else if (ir.kind === '判定') {
                         (ir as IR判定).判定来源 = 上一个JobId ?? '';
-                        const 通过IRs = await 读语句块IR(当前, '通过块', 找积木, 工作流名称);
-                        const 失败IRs = await 读语句块IR(当前, '失败块', 找积木, 工作流名称);
+                        const 通过IRs = await 读语句块IR(当前, '通过块', 找积木, 工作流名称, 诊断收集器);
+                        const 失败IRs = await 读语句块IR(当前, '失败块', 找积木, 工作流名称, 诊断收集器);
                         (ir as IR判定).通过时 = 通过IRs;
                         (ir as IR判定).失败时 = 失败IRs;
                         结果.push(ir);
@@ -135,7 +163,7 @@ async function 读语句块IR(
                         const 判定后 = 取最后一个业务作业Id([...通过IRs, ...失败IRs]);
                         if (判定后) 上一个JobId = 判定后;
                     } else if (ir.kind === '条件') {
-                        const 执行IRs = await 读语句块IR(当前, '执行块', 找积木, 工作流名称);
+                        const 执行IRs = await 读语句块IR(当前, '执行块', 找积木, 工作流名称, 诊断收集器);
                         (ir as IR条件).条件成立时执行 = 执行IRs;
                         结果.push(ir);
                     } else if (ir.kind === '门禁') {
@@ -161,6 +189,7 @@ async function 处理顶层链(
     链头: Blockly.Block,
     找积木: (id: string) => CIBBlock<any> | undefined,
     工作流名称: string,
+    诊断收集器?: 积木诊断[],
 ): Promise<IRNode[]> {
     const 结果: IRNode[] = [];
     let 当前: Blockly.Block | null = 链头;
@@ -170,15 +199,22 @@ async function 处理顶层链(
         const 定义 = 找积木(当前.type);
         if (定义) {
             const 输入 = 读字段(当前, 定义.schema);
-            const 依赖 = 读依赖字段(当前);
             try {
                 // ★ 统一 await
-                const irs = await Promise.resolve(定义.生成IR(输入, { 工作流名称 }));
-                if (依赖) 应用依赖(irs, 依赖);
+                const irs: IRNode[] = await Promise.resolve(
+                    定义.生成IR(输入, {
+                        工作流名称,
+                        前一个积木类型: 当前.getPreviousBlock()?.type,
+                        前一个作业Id: 上一个JobId ?? undefined,
+                    }),
+                );
+                const 本作业Id = 连接依赖(当前, irs, 上一个JobId);
+                if (本作业Id) 上一个JobId = 本作业Id;
+                收集生成诊断(irs, 当前, 诊断收集器);
                 for (const ir of irs) {
                     if (ir.kind === '触发器') {
-                        const 分支IRs = await 读语句块IR(当前, '分支块', 找积木, 工作流名称);
-                        const 作业IRs = await 读语句块IR(当前, '作业块', 找积木, 工作流名称);
+                        const 分支IRs = await 读语句块IR(当前, '分支块', 找积木, 工作流名称, 诊断收集器);
+                        const 作业IRs = await 读语句块IR(当前, '作业块', 找积木, 工作流名称, 诊断收集器);
                         const 合并后 = 处理触发器(ir as IR触发器, 分支IRs, (ir as IR触发器).事件);
                         结果.push(合并后);
                         结果.push(...作业IRs);
@@ -187,8 +223,8 @@ async function 处理顶层链(
                         if (id) 上一个JobId = id;
                     } else if (ir.kind === '判定') {
                         (ir as IR判定).判定来源 = 上一个JobId ?? '';
-                        const 通过IRs = await 读语句块IR(当前, '通过块', 找积木, 工作流名称);
-                        const 失败IRs = await 读语句块IR(当前, '失败块', 找积木, 工作流名称);
+                        const 通过IRs = await 读语句块IR(当前, '通过块', 找积木, 工作流名称, 诊断收集器);
+                        const 失败IRs = await 读语句块IR(当前, '失败块', 找积木, 工作流名称, 诊断收集器);
                         (ir as IR判定).通过时 = 通过IRs;
                         (ir as IR判定).失败时 = 失败IRs;
                         结果.push(ir);
@@ -196,7 +232,7 @@ async function 处理顶层链(
                         const 判定后 = 取最后一个业务作业Id([...通过IRs, ...失败IRs]);
                         if (判定后) 上一个JobId = 判定后;
                     } else if (ir.kind === '条件') {
-                        const 执行IRs = await 读语句块IR(当前, '执行块', 找积木, 工作流名称);
+                        const 执行IRs = await 读语句块IR(当前, '执行块', 找积木, 工作流名称, 诊断收集器);
                         (ir as IR条件).条件成立时执行 = 执行IRs;
                         结果.push(ir);
                     } else if (ir.kind === '门禁') {
@@ -222,12 +258,13 @@ export async function 工作区转IR(
     workspace: Blockly.Workspace,
     找积木: (id: string) => CIBBlock<any> | undefined,
     工作流名称 = '未命名工作流',
+    诊断收集器?: 积木诊断[],
 ): Promise<IRNode[]> {
     const 节点: IRNode[] = [];
     const 顶层块 = workspace.getTopBlocks(true);
 
     for (const 链头 of 顶层块) {
-        const irs = await 处理顶层链(链头, 找积木, 工作流名称);
+        const irs = await 处理顶层链(链头, 找积木, 工作流名称, 诊断收集器);
         节点.push(...irs);
     }
 

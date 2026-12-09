@@ -61,14 +61,22 @@ function 标记诊断(工作区: Blockly.WorkspaceSvg, 诊断: 积木诊断[]) {
         }
 
         const 错误列表 = 有错的积木.get(积木.id);
+        // Blockly 渲染器会把样式写在路径的 style 里，优先级高于 setAttribute，
+        // 直接改属性可能被覆盖，所以同时处理 style 和属性。
         if (错误列表 && 错误列表.length > 0) {
+            路径.style.stroke = '#e74c3c';
+            路径.style.strokeWidth = '4';
             路径.setAttribute('stroke', '#e74c3c');
             路径.setAttribute('stroke-width', '4');
+            路径.style.filter = 'drop-shadow(0 0 5px rgba(231, 76, 60, 0.95))';
             路径.setAttribute('data-cib-error', '1');
             积木.setTooltip?.(
                 `${积木.type}\n\n${错误列表.map((m) => `• ${m}`).join('\n')}`,
             );
         } else if (路径.getAttribute('data-cib-error') === '1') {
+            路径.style.stroke = '';
+            路径.style.strokeWidth = '';
+            路径.style.filter = '';
             路径.removeAttribute('stroke');
             路径.removeAttribute('stroke-width');
             路径.removeAttribute('data-cib-error');
@@ -263,10 +271,13 @@ export function 画布({ 工作区, 工作流名称 }: Props) {
             if (!当前ws) return;
 
             let nodes: IRNode[] = [];
+            let 生成诊断: 积木诊断[] = [];
             try {
                 nodes = await 工作区转IR(
                     当前ws,
                     (id) => 积木箱.find((b) => b.id === id),
+                    undefined,
+                    生成诊断,
                 );
             } catch (e) {
                 console.error('工作区转 IR 失败：', e);
@@ -278,11 +289,20 @@ export function 画布({ 工作区, 工作流名称 }: Props) {
 
             setIR(nodes);
 
-            // ===== 诊断：积木自身校验 + 画布级校验，并把有错误的积木标红 =====
+            // ===== 诊断：生成期诊断 + 积木自身校验 + 画布级校验，并把有错误的积木标红 =====
             try {
                 const 文案 = 语言包.画布校验;
                 const 全部积木 = 当前ws.getAllBlocks(false) as any[];
+                // 生成期诊断里出现的积木 id（如 cib/contract），换成用户看到的积木名
+                const 本地化 = 生成诊断.map((d) => ({
+                    ...d,
+                    消息: d.消息.replace(/「(cib\/[\w-]+)」/g, (整段, id: string) => {
+                        const 名 = 语言包.积木[id]?.keyword;
+                        return 名 ? `「${名}」` : 整段;
+                    }),
+                }));
                 const 诊断 = [
+                    ...本地化,
                     ...收集诊断(
                         全部积木,
                         (type) => 积木箱.find((b) => b.id === type),

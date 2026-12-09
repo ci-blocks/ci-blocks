@@ -43,6 +43,8 @@ export interface IR作业 {
         name: string;
         url?: string;
     };
+    /** 生成时发现的问题，由编辑器收集成界面诊断 */
+    诊断?: { 级别: '错误' | '警告'; 消息: string }[];
 }
 
 export interface IR触发器 {
