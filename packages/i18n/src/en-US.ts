@@ -178,6 +178,21 @@ export const enUS: 语言包 = {
         无: 'none',
         时间已过去: 'Base time %1 is already in the past; this time condition may be meaningless'
     },
+    外观: {
+        菜单项: 'Appearance…',
+        标题: 'Appearance',
+        主题模式: 'Theme',
+        浅色: 'Light',
+        深色: 'Dark',
+        跟随系统: 'System',
+        跟随系统说明: 'Follows the operating system dark / light setting',
+        强调色: 'Accent colour',
+        强调色说明: 'Used for buttons and selected items; text colour adapts for readability',
+        自定义颜色: 'Custom colour',
+        自定义画布背景: 'Custom canvas background',
+        恢复默认: 'Reset to defaults',
+        完成: 'Done',
+    },
 
 
  同步: {

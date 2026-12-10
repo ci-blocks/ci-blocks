@@ -12,6 +12,7 @@ import { 加载模板列表, 加载模板, type 模板元信息 } from '../templ
 import { use语言 } from '../store/语言状态';
 import { 外部积木面板 } from '../components/外部积木面板';
 import { YAML导入面板 } from '../components/YAML导入面板';
+import { 外观面板 } from '../components/外观面板';
 import type { 语言, 语言包 } from '@cib/i18n';
 
 interface Props {
@@ -29,9 +30,9 @@ const 快捷键样式: React.CSSProperties = {
     textAlign: 'center',
     fontSize: 12,
     fontFamily: 'Consolas, "Courier New", monospace',
-    color: '#333',
-    background: '#f5f5f5',
-    border: '1px solid #ddd',
+    color: 'var(--cib-panel-fg)',
+    background: 'var(--cib-panel-hover)',
+    border: '1px solid var(--cib-panel-border)',
     borderBottomWidth: 2,
     borderRadius: 4,
     padding: '2px 6px',
@@ -102,6 +103,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
     const [显示关于, set显示关于] = useState(false);
     const [显示快捷键, set显示快捷键] = useState(false);
     const [显示更新公告, set显示更新公告] = useState(false);
+    const [显示外观, set显示外观] = useState(false);
     const [显示YAML导入, set显示YAML导入] = useState(false);
     const [显示加载外部积木, set显示加载外部积木] = useState(false);
     const [模板列表, set模板列表] = useState<模板元信息[]>([]);
@@ -495,9 +497,9 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                     alignItems: 'center',
                     gap: 12,
                     padding: '4px 22px',
-                    background: '#425466',
-                    color: 'white',
-                    borderBottom: '1px solid #3a454f',
+                    background: 'var(--cib-topbar-bg)',
+                    color: 'var(--cib-topbar-fg)',
+                    borderBottom: '1px solid var(--cib-topbar-border)',
                     position: 'relative',
                     zIndex: 100,
                     fontSize: 18,
@@ -511,7 +513,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                         display: 'flex',
                         alignItems: 'center',
                         gap: 8,
-                        color: 'white',
+                        color: 'var(--cib-topbar-fg)',
                         textDecoration: 'none',
                         cursor: 'pointer',
                     }}
@@ -612,6 +614,10 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             <菜单项 onClick={折叠所有}>{工具.视图菜单.折叠所有}</菜单项>
                             <菜单项 onClick={展开所有}>{工具.视图菜单.展开所有}</菜单项>
                             <菜单项 onClick={整理积木}>{工具.视图菜单.整理积木}</菜单项>
+                            <分隔线 />
+                            <菜单项 onClick={() => { set显示外观(true); set当前菜单(null); }}>
+                                {语言包.外观.菜单项}
+                            </菜单项>
                         </下拉菜单>
                     )}
                     </div>
@@ -673,15 +679,15 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                     placeholder={工具.工作流名称占位}
                     style={{
                         padding: '4px 8px',
-                        border: '1px solid #4a5f75',
+                        border: '1px solid var(--cib-topbar-btn-border)',
                         borderRadius: 4,
-                        background: '#1a252f',
-                        color: 'white',
+                        background: 'var(--cib-topbar-input-bg)',
+                        color: 'var(--cib-topbar-fg)',
                         width: 200,
                     }}
                 />
 
-                {提示 && <span style={{ fontSize: 12, color: '#7fdbaf' }}>{提示}</span>}
+                {提示 && <span style={{ fontSize: 12, color: 'var(--cib-success)' }}>{提示}</span>}
 
                 <label style={{ fontSize: 13, fontWeight: 'bold' }}>
                     {工具.语言}
@@ -743,10 +749,10 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             alt="CI Blocks"
                             style={{ width: 300, height: 'auto', marginBottom: 16 }}
                         />
-                        <div style={{ color: '#666' }}>{工具.帮助菜单.关于描述}</div>
+                        <div style={{ color: 'var(--cib-panel-muted)' }}>{工具.帮助菜单.关于描述}</div>
 
                         {/* 分隔线 */}
-                        <div style={{ height: 1, background: '#eee', width: '60%', margin: '8px 0' }} />
+                        <div style={{ height: 1, background: 'var(--cib-divider)', width: '60%', margin: '8px 0' }} />
 
                         {/* 出品方 logo */}
                         <img
@@ -754,9 +760,9 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             alt={语言包.品牌.名称}
                             style={{ width: 120, height: 'auto' }}
                         />
-                        <div style={{ color: '#999', fontSize: 13 }}>{语言包.品牌.出品}</div>
-                        <div style={{ color: '#999', fontSize: 11 }}>{语言包.品牌.slogan}</div>
-                        <div style={{ marginTop: 8, color: '#666', fontSize: 13 }}>
+                        <div style={{ color: 'var(--cib-panel-muted)', fontSize: 13 }}>{语言包.品牌.出品}</div>
+                        <div style={{ color: 'var(--cib-panel-muted)', fontSize: 11 }}>{语言包.品牌.slogan}</div>
+                        <div style={{ marginTop: 8, color: 'var(--cib-panel-muted)', fontSize: 13 }}>
                             {工具.帮助菜单.版本}：{__CIB_VERSION__}
                         </div>
                     </div>
@@ -781,8 +787,8 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                                 <div
                                     style={{
                                         fontWeight: 'bold',
-                                        color: '#425466',
-                                        borderBottom: '1px solid #eee',
+                                        color: 'var(--cib-accent)',
+                                        borderBottom: '1px solid var(--cib-divider)',
                                         paddingBottom: 4,
                                         marginBottom: 6,
                                     }}
@@ -809,12 +815,15 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                 </弹窗>
             )}
 
+            {/* 弹窗：外观设置 */}
+            {显示外观 && <外观面板 onClose={() => set显示外观(false)} />}
+
             {/* 弹窗：更新公告 */}
             {显示更新公告 && (
                 <弹窗 标题={工具.帮助菜单.更新公告标题} onClose={() => set显示更新公告(false)} width={520}>
-                    <div style={{ fontSize: 13, color: '#222' }}>
+                    <div style={{ fontSize: 13, color: 'var(--cib-panel-fg)' }}>
                         {更新公告列表.length === 0 && (
-                            <div style={{ color: '#999' }}>{工具.帮助菜单.更新公告暂无}</div>
+                            <div style={{ color: 'var(--cib-panel-muted)' }}>{工具.帮助菜单.更新公告暂无}</div>
                         )}
                         {更新公告列表.map((条) => {
                             const 是最新 = 条.版本 === 更新公告列表[0].版本;
@@ -829,7 +838,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                                     style={{
                                         marginBottom: 18,
                                         paddingBottom: 14,
-                                        borderBottom: '1px solid #eee',
+                                        borderBottom: '1px solid var(--cib-divider)',
                                     }}
                                 >
                                     <div
@@ -845,8 +854,8 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                                             <span
                                                 style={{
                                                     fontSize: 11,
-                                                    color: '#fff',
-                                                    background: '#425466',
+                                                    color: 'var(--cib-accent-fg)',
+                                                    background: 'var(--cib-accent)',
                                                     borderRadius: 10,
                                                     padding: '1px 8px',
                                                 }}
@@ -854,12 +863,12 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                                                 {工具.帮助菜单.更新公告最新}
                                             </span>
                                         )}
-                                        <span style={{ color: '#999', fontSize: 12 }}>{条.日期}</span>
+                                        <span style={{ color: 'var(--cib-panel-muted)', fontSize: 12 }}>{条.日期}</span>
                                     </div>
                                     {分区.map(([标签, 条目]) =>
                                         条目.length === 0 ? null : (
                                             <div key={标签} style={{ marginBottom: 6 }}>
-                                                <div style={{ color: '#666', fontWeight: 'bold' }}>
+                                                <div style={{ color: 'var(--cib-panel-muted)', fontWeight: 'bold' }}>
                                                     {标签}
                                                 </div>
                                                 <ul style={{ margin: '2px 0 0', paddingLeft: 20 }}>
@@ -873,7 +882,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                                 </div>
                             );
                         })}
-                        <div style={{ color: '#999', fontSize: 12 }}>
+                        <div style={{ color: 'var(--cib-panel-muted)', fontSize: 12 }}>
                             {工具.帮助菜单.版本}：{__CIB_VERSION__}
                         </div>
                     </div>
@@ -900,9 +909,9 @@ function 菜单按钮({
             onClick={onClick}
             style={{
                 padding: '4px 8px',
-                background: 开 ? '#1111113f' : 'transparent',
-                border: '1px solid #4a5f75',
-                color: 'white',
+                background: 开 ? 'var(--cib-accent-soft)' : 'transparent',
+                border: '1px solid var(--cib-topbar-btn-border)',
+                color: 'var(--cib-topbar-fg)',
                 borderRadius: 4,
                 cursor: 'pointer',
                 fontSize: '15px',
@@ -917,9 +926,9 @@ function 菜单按钮({
                 <span
                     style={{
                         fontSize: 10,
-                        color: '#ffffff',
+                        color: 'var(--cib-topbar-fg)',
                         fontWeight: 'normal',
-                        border: '2px solid #dddddd',
+                        border: '2px solid var(--cib-topbar-btn-border)',
                         borderRadius: 4,
                         padding: '0 4px',
                         lineHeight: 1.4,
@@ -940,11 +949,11 @@ function 下拉菜单({ children }: { children: React.ReactNode }) {
         <div
             style={{
                 marginTop: 4,
-                background: 'white',
-                color: '#222',
-                border: '1px solid #ccc',
+                background: 'var(--cib-panel-bg)',
+                color: 'var(--cib-panel-fg)',
+                border: '1px solid var(--cib-panel-border)',
                 borderRadius: 4,
-                boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.18)',
                 minWidth: 260,
                 zIndex: 200,
                 padding: '4px 0',
@@ -976,12 +985,12 @@ function 菜单项({
                 alignItems: 'center',
                 fontSize: 13,
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#f0f0f0')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'white')}
+            onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--cib-panel-hover)')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = 'var(--cib-panel-bg)')}
         >
             <span>{children}</span>
             {快捷键 && (
-                <span style={{ color: '#999', fontSize: 12, marginLeft: 16 }}>
+                <span style={{ color: 'var(--cib-panel-muted)', fontSize: 12, marginLeft: 16 }}>
                     {快捷键}
                 </span>
             )}
@@ -990,7 +999,7 @@ function 菜单项({
 }
 
 function 分隔线() {
-    return <div style={{ height: 1, background: '#eee', margin: '4px 0' }} />;
+    return <div style={{ height: 1, background: 'var(--cib-divider)', margin: '4px 0' }} />;
 }
 
 function 子菜单({ 名, children }: { 名: string; children: React.ReactNode }) {
@@ -1009,11 +1018,11 @@ function 子菜单({ 名, children }: { 名: string; children: React.ReactNode }
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     fontSize: 13,
-                    background: 悬停 ? '#f0f0f0' : 'white',
+                    background: 悬停 ? 'var(--cib-panel-hover)' : 'var(--cib-panel-bg)',
                 }}
             >
                 <span>{名}</span>
-                <span style={{ color: '#999' }}>▶</span>
+                <span style={{ color: 'var(--cib-panel-muted)' }}>▶</span>
             </div>
             {悬停 && (
                 <div
@@ -1022,10 +1031,10 @@ function 子菜单({ 名, children }: { 名: string; children: React.ReactNode }
                         top: 0,
                         left: '100%',
                         marginLeft: 2,
-                        background: 'white',
-                        border: '1px solid #ccc',
+                        background: 'var(--cib-panel-bg)',
+                        border: '1px solid var(--cib-panel-border)',
                         borderRadius: 4,
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.18)',
                         minWidth: 260,
                         padding: '4px 0',
                         zIndex: 300,
@@ -1054,7 +1063,7 @@ function 弹窗({
             style={{
                 position: 'fixed',
                 inset: 0,
-                background: 'rgba(0,0,0,0.4)',
+                background: 'var(--cib-overlay-bg)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1067,8 +1076,8 @@ function 弹窗({
                 aria-modal="true"
                 aria-label={标题}
                 style={{
-                    background: 'white',
-                    color: '#222',
+                    background: 'var(--cib-panel-bg)',
+                    color: 'var(--cib-panel-fg)',
                     borderRadius: 8,
                     padding: 24,
                     minWidth: width ?? 400,
@@ -1093,7 +1102,7 @@ function 弹窗({
                             background: 'transparent',
                             fontSize: 20,
                             cursor: 'pointer',
-                            color: '#999',
+                            color: 'var(--cib-panel-muted)',
                         }}
                     >
                         ×

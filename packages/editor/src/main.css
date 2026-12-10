@@ -7,8 +7,10 @@ html, body, #root {
     width: 100%;
     font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
     font-size: 14px;
-    color: #ffffff;
-    background: white;
+    color: var(--cib-panel-fg);
+    background: var(--cib-canvas-bg);
+    /* 切换主题时平滑过渡，避免闪白 */
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 /* ============ Blockly toolbox 加固 ============ */
@@ -18,8 +20,8 @@ html, body, #root {
     height: 100% !important;
     width: 200px !important;
     max-width: 200px !important;
-    background: #ddddddbf !important;
-    border-right: 1px solid #ddd !important;
+    background: var(--cib-toolbox-bg) !important;
+    border-right: 1px solid var(--cib-toolbox-border) !important;
     position: absolute !important;
     left: 0 !important;
     top: 0 !important;
@@ -49,12 +51,12 @@ html, body, #root {
 
 .blocklyToolboxCategoryGroup {
     padding: 6px 0 !important;
-    background: #ddddddbf;
+    background: var(--cib-toolbox-bg);
 }
 
 .blocklyToolboxCategoryContainer {
     cursor: pointer !important;
-    background: #ddddddbf;
+    background: var(--cib-toolbox-bg);
 }
 
 .blocklyToolboxCategory {
@@ -62,17 +64,17 @@ html, body, #root {
     display: flex !important;
     align-items: center !important;
     font-size: 13px !important;
-    color: #333 !important;
+    color: var(--cib-toolbox-fg) !important;
     user-select: none !important;
 }
 
 .blocklyToolboxCategory:hover {
-    background: #fff !important;
+    background: var(--cib-toolbox-hover) !important;
 }
 
 .blocklyToolboxCategoryLabel {
     margin-left: 6px !important;
-    color: #333 !important;
+    color: var(--cib-toolbox-fg) !important;
 }
 
 .blocklyToolboxCategoryIcon {
@@ -95,9 +97,24 @@ html, body, #root {
 }
 
 .blocklyFlyoutBackground {
-    fill: #dddddd7f !important;
+    fill: var(--cib-toolbox-bg) !important;
 }
 
+/* 画布/浮出面板的 svg 不设背景色，让 main 背景透上来 */
 .blocklySvg {
     background: transparent !important;
+}
+
+/* ============ 主题化的滚动条 ============ */
+.blocklyToolboxDiv::-webkit-scrollbar,
+[data-slot="preview"]::-webkit-scrollbar,
+[data-slot="dialog"]::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+.blocklyToolboxDiv::-webkit-scrollbar-thumb,
+[data-slot="preview"]::-webkit-scrollbar-thumb,
+[data-slot="dialog"]::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--cib-panel-muted) 45%, transparent);
+    border-radius: 5px;
 }
