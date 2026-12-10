@@ -88,7 +88,7 @@ export function YAML导入面板({ 工作区, onClose, 导入消息 }: Props) {
             style={{
                 position: 'fixed',
                 inset: 0,
-                background: 'rgba(0,0,0,0.4)',
+                background: 'var(--cib-overlay-bg)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -101,8 +101,8 @@ export function YAML导入面板({ 工作区, onClose, 导入消息 }: Props) {
                 aria-modal="true"
                 aria-label={文.标题}
                 style={{
-                    background: 'white',
-                    color: '#222',
+                    background: 'var(--cib-panel-bg)',
+                    color: 'var(--cib-panel-fg)',
                     borderRadius: 8,
                     padding: 24,
                     width: 860,
@@ -125,14 +125,14 @@ export function YAML导入面板({ 工作区, onClose, 导入消息 }: Props) {
                             background: 'transparent',
                             fontSize: 20,
                             cursor: 'pointer',
-                            color: '#999',
+                            color: 'var(--cib-panel-muted)',
                         }}
                     >
                         ×
                     </button>
                 </div>
 
-                <div style={{ fontSize: 13, color: '#666', lineHeight: 1.6 }}>{文.说明}</div>
+                <div style={{ fontSize: 13, color: 'var(--cib-panel-muted)', lineHeight: 1.6 }}>{文.说明}</div>
 
                 <textarea
                     value={源}
@@ -149,11 +149,11 @@ export function YAML导入面板({ 工作区, onClose, 导入消息 }: Props) {
                         fontSize: 12.5,
                         lineHeight: 1.5,
                         padding: 10,
-                        border: '1px solid #ccc',
+                        border: '1px solid var(--cib-input-border)',
                         borderRadius: 4,
                         resize: 'vertical',
-                        color: '#222',
-                        background: '#fff',
+                        color: 'var(--cib-panel-fg)',
+                        background: 'var(--cib-input-bg)',
                     }}
                 />
 
@@ -189,9 +189,9 @@ export function YAML导入面板({ 工作区, onClose, 导入消息 }: Props) {
                 {(错误 || 导入错误) && (
                     <div
                         style={{
-                            color: '#c0392b',
-                            background: '#fdf2f0',
-                            border: '1px solid #f0c8c0',
+                            color: 'var(--cib-error)',
+                            background: 'var(--cib-error-bg)',
+                            border: '1px solid var(--cib-error-border)',
                             borderRadius: 4,
                             padding: '8px 10px',
                             fontSize: 13,
@@ -212,7 +212,7 @@ export function YAML导入面板({ 工作区, onClose, 导入消息 }: Props) {
 
                         {结果.报告.问题.length > 0 ? (
                             <details style={{ marginBottom: 8 }}>
-                                <summary style={{ cursor: 'pointer', color: '#666' }}>
+                                <summary style={{ cursor: 'pointer', color: 'var(--cib-panel-muted)' }}>
                                     {文.问题概要
                                         .replace('%1', String(错误数))
                                         .replace(
@@ -220,7 +220,7 @@ export function YAML导入面板({ 工作区, onClose, 导入消息 }: Props) {
                                             String(结果.报告.问题.length - 错误数),
                                         )}
                                 </summary>
-                                <ul style={{ margin: '6px 0 0', paddingLeft: 20, color: '#666' }}>
+                                <ul style={{ margin: '6px 0 0', paddingLeft: 20, color: 'var(--cib-panel-muted)' }}>
                                     {结果.报告.问题.map((p, i) => (
                                         <li key={i}>
                                             [{p.级别}] {p.路径}：{p.消息}
@@ -229,25 +229,25 @@ export function YAML导入面板({ 工作区, onClose, 导入消息 }: Props) {
                                 </ul>
                             </details>
                         ) : (
-                            <div style={{ color: '#27ae60', marginBottom: 8 }}>{文.无问题}</div>
+                            <div style={{ color: 'var(--cib-success)', marginBottom: 8 }}>{文.无问题}</div>
                         )}
 
                         <details>
-                            <summary style={{ cursor: 'pointer', color: '#666' }}>
+                            <summary style={{ cursor: 'pointer', color: 'var(--cib-panel-muted)' }}>
                                 {文.图纸预览}
                             </summary>
                             <pre
                                 style={{
                                     margin: '6px 0 0',
                                     padding: 10,
-                                    background: '#f7f7f7',
-                                    border: '1px solid #eee',
+                                    background: 'var(--cib-code-bg)',
+                                    border: '1px solid var(--cib-divider)',
                                     borderRadius: 4,
                                     fontSize: 12,
                                     maxHeight: 240,
                                     overflow: 'auto',
                                     whiteSpace: 'pre-wrap',
-                                    color: '#333',
+                                    color: 'var(--cib-panel-fg)',
                                 }}
                             >
                                 {图纸转JSON(结果.图纸)}
@@ -266,8 +266,8 @@ function 按钮样式(主要: boolean): React.CSSProperties {
         fontSize: 13,
         borderRadius: 4,
         cursor: 'pointer',
-        border: `1px solid ${主要 ? '#425466' : '#ccc'}`,
-        background: 主要 ? '#425466' : '#fff',
-        color: 主要 ? '#fff' : '#333',
+        border: `1px solid ${主要 ? 'var(--cib-accent)' : 'var(--cib-panel-border)'}`,
+        background: 主要 ? 'var(--cib-accent)' : 'var(--cib-panel-bg)',
+        color: 主要 ? 'var(--cib-accent-fg)' : 'var(--cib-panel-fg)',
     };
 }

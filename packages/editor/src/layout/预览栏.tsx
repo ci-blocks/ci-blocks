@@ -40,7 +40,7 @@ export function 预览栏({ 工作流名称, 平台 = 'github' }: Props) {
             switch (平台) {
                 case 'github':
                 default:
-                    return 生成GitHubYAML(工作流,语言包);
+                    return 生成GitHubYAML(工作流, 语言包);
             }
         } catch (e) {
             return `# ${语言包.预览栏.生成失败}：${(e as Error).message}`;
@@ -51,8 +51,17 @@ export function 预览栏({ 工作流名称, 平台 = 'github' }: Props) {
     const 警告数 = 诊断.length - 错误数;
 
     return (
-        <div style={{ background: '#1e1e1e', color: '#ddd', padding: 12, overflow: 'auto' }}>
-            <h3 style={{ margin: '0 0 12px', color: '#ffffff' }}>
+        <div
+            data-slot="preview"
+            style={{
+                background: 'var(--cib-preview-bg)',
+                color: 'var(--cib-preview-fg)',
+                padding: 12,
+                overflow: 'auto',
+                height: '100%',
+            }}
+        >
+            <h3 style={{ margin: '0 0 12px', color: 'var(--cib-preview-title)' }}>
                 {语言包.预览栏.标题}：{平台名}
             </h3>
 
@@ -60,7 +69,7 @@ export function 预览栏({ 工作流名称, 平台 = 'github' }: Props) {
                 <div
                     style={{
                         marginBottom: 12,
-                        border: `1px solid ${错误数 > 0 ? '#e74c3c' : '#d68910'}`,
+                        border: `1px solid ${错误数 > 0 ? 'var(--cib-error)' : 'var(--cib-warning)'}`,
                         borderRadius: 4,
                         overflow: 'hidden',
                     }}
@@ -70,17 +79,19 @@ export function 预览栏({ 工作流名称, 平台 = 'github' }: Props) {
                             padding: '6px 10px',
                             fontSize: 13,
                             fontWeight: 'bold',
-                            background: 错误数 > 0 ? '#7b241c' : '#7e5109',
+                            background:
+                                错误数 > 0 ? 'var(--cib-danger-strong)' : 'var(--cib-warn-strong)',
                             color: '#fff',
                         }}
                     >
-                        {语言包.预览栏.问题标题}（{语言包.预览栏.错误} {错误数} · {语言包.预览栏.警告} {警告数}）
+                        {语言包.预览栏.问题标题}（{语言包.预览栏.错误} {错误数} · {语言包.预览栏.警告}{' '}
+                        {警告数}）
                     </div>
                     <ul style={{ margin: 0, padding: '6px 10px 6px 26px', fontSize: 12.5, lineHeight: 1.7 }}>
                         {诊断.map((d, i) => (
                             <li
                                 key={`${d.积木id}-${i}`}
-                                style={{ color: d.级别 === '错误' ? '#ff8a80' : '#ffd54f' }}
+                                style={{ color: d.级别 === '错误' ? 'var(--cib-error)' : 'var(--cib-warning)' }}
                             >
                                 {d.消息}
                             </li>

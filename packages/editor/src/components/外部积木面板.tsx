@@ -75,7 +75,7 @@ export function 外部积木面板({ on完成 }: Props) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {/* 输入区 */}
             <div>
-                <div style={{ fontSize: 13, color: '#666', marginBottom: 6 }}>
+                <div style={{ fontSize: 13, color: 'var(--cib-panel-muted)', marginBottom: 6 }}>
                     {工具.外部积木输入提示}
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
@@ -93,7 +93,7 @@ export function 外部积木面板({ on完成 }: Props) {
                         style={{
                             flex: 1,
                             padding: '8px',
-                            border: '1px solid #ccc',
+                            border: '1px solid var(--cib-panel-border)',
                             borderRadius: 4,
                             boxSizing: 'border-box',
                         }}
@@ -106,8 +106,8 @@ export function 外部积木面板({ on完成 }: Props) {
                             border: 'none',
                             borderRadius: 4,
                             cursor: 输入中 ? 'wait' : 'pointer',
-                            background: 输入中 ? '#aaa' : '#637e99',
-                            color: 'white',
+                            background: 输入中 ? 'var(--cib-panel-muted)' : 'var(--cib-accent)',
+                            color: 'var(--cib-accent-fg)',
                         }}
                     >
                         {输入中 ? 工具.加载中 : 工具.加载}
@@ -125,7 +125,7 @@ export function 外部积木面板({ on完成 }: Props) {
                         marginBottom: 6,
                     }}
                 >
-                    <span style={{ fontSize: 13, color: '#666' }}>
+                    <span style={{ fontSize: 13, color: 'var(--cib-panel-muted)' }}>
                         {工具.已加载列表}（{外部积木列表.length}）
                     </span>
                     {外部积木列表.length > 0 && (
@@ -135,10 +135,10 @@ export function 外部积木面板({ on完成 }: Props) {
                             }}
                             style={{
                                 padding: '2px 8px',
-                                border: '1px solid #ccc',
+                                border: '1px solid var(--cib-panel-border)',
                                 borderRadius: 4,
                                 cursor: 'pointer',
-                                background: 'white',
+                                background: 'var(--cib-panel-bg)',
                                 fontSize: 12,
                             }}
                         >
@@ -152,9 +152,9 @@ export function 外部积木面板({ on完成 }: Props) {
                         style={{
                             padding: 16,
                             textAlign: 'center',
-                            color: '#999',
+                            color: 'var(--cib-panel-muted)',
                             fontSize: 13,
-                            border: '1px dashed #ddd',
+                            border: '1px dashed var(--cib-panel-border)',
                             borderRadius: 4,
                         }}
                     >
@@ -198,8 +198,8 @@ export function 外部积木面板({ on完成 }: Props) {
                         border: 'none',
                         borderRadius: 4,
                         cursor: 'pointer',
-                        background: '#637e99',
-                        color: 'white',
+                        background: 'var(--cib-accent)',
+                        color: 'var(--cib-accent-fg)',
                     }}
                 >
                     {语言包.通用.确定}
@@ -223,10 +223,10 @@ function 外部积木项({
 
     const 状态色 =
         项.状态 === '成功'
-            ? '#2ecc71'
+            ? 'var(--cib-success)'
             : 项.状态 === '失败'
-                ? '#e74c3c'
-                : '#f39c12';
+                ? 'var(--cib-error)'
+                : 'var(--cib-warning)';
 
     const 状态文案 =
         项.状态 === '成功'
@@ -242,9 +242,9 @@ function 外部积木项({
                 alignItems: 'center',
                 gap: 8,
                 padding: '8px 12px',
-                border: '1px solid #eee',
+                border: '1px solid var(--cib-divider)',
                 borderRadius: 4,
-                background: '#fafafa',
+                background: 'var(--cib-code-bg)',
             }}
         >
             <span
@@ -273,7 +273,7 @@ function 外部积木项({
                 <div
                     style={{
                         fontSize: 11,
-                        color: '#666',
+                        color: 'var(--cib-panel-muted)',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                         whiteSpace: 'nowrap',
@@ -285,7 +285,7 @@ function 外部积木项({
                 <div style={{ fontSize: 11, color: 状态色, marginTop: 2 }}>
                     {状态文案}
                     {项.错误 && (
-                        <span style={{ color: '#999', marginLeft: 6 }}>
+                        <span style={{ color: 'var(--cib-panel-muted)', marginLeft: 6 }}>
                             — {项.错误}
                         </span>
                     )}
@@ -297,10 +297,10 @@ function 外部积木项({
                     onClick={on重试}
                     style={{
                         padding: '2px 8px',
-                        border: '1px solid #ccc',
+                        border: '1px solid var(--cib-panel-border)',
                         borderRadius: 4,
                         cursor: 'pointer',
-                        background: 'white',
+                        background: 'var(--cib-panel-bg)',
                         fontSize: 12,
                     }}
                 >
@@ -312,12 +312,12 @@ function 外部积木项({
                 title={语言包.通用.删除}
                 style={{
                     padding: '2px 8px',
-                    border: '1px solid #ccc',
+                    border: '1px solid var(--cib-panel-border)',
                     borderRadius: 4,
                     cursor: 'pointer',
-                    background: 'white',
+                    background: 'var(--cib-panel-bg)',
                     fontSize: 12,
-                    color: '#c0392b',
+                    color: 'var(--cib-error)',
                 }}
             >
                 ×

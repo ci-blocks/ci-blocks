@@ -180,6 +180,23 @@ export interface 语言包 {
         时间已过去: string;
     };
 
+    /** 外观设置 */
+    外观: {
+        菜单项: string;
+        标题: string;
+        主题模式: string;
+        浅色: string;
+        深色: string;
+        跟随系统: string;
+        跟随系统说明: string;
+        强调色: string;
+        强调色说明: string;
+        自定义颜色: string;
+        自定义画布背景: string;
+        恢复默认: string;
+        完成: string;
+    };
+
     同步: {
         菜单项: string;
         标题: string;

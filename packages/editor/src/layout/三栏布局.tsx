@@ -134,8 +134,8 @@ export function 三栏布局() {
             {加载状态 && (
                 <div
                     style={{
-                        background: '#f39c12',
-                        color: '#ddddddaa',
+                        background: 'var(--cib-warning)',
+                        color: 'var(--cib-accent-fg)',
                         padding: '4px 16px',
                         fontSize: 12,
                     }}
@@ -149,7 +149,7 @@ export function 三栏布局() {
                     display: 'grid',
                     gridTemplateColumns: '1fr 480px',
                     gap: '1px',
-                    background: '#ffffff',
+                    background: 'var(--cib-canvas-bg)',
                     overflow: 'hidden',
                 }}
             >
@@ -169,7 +169,7 @@ export function 三栏布局() {
                         overflow: 'auto',
                         height: '100%',
                         minHeight: 0,
-                        background: '#dddddd',
+                        background: 'var(--cib-canvas-bg)',
                     }}
                 >
                     <预览栏 工作流名称={工作流名称} />

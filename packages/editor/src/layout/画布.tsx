@@ -9,7 +9,13 @@ import { use语言 } from '../store/语言状态';
 import type { CIBBlock, IRNode } from '@cib/block-sdk';
 import { 从文本框读名称 } from '@cib/core';
 import { 收集诊断, 收集画布诊断, type 积木诊断 } from '../blockly/诊断';
+import { 读颜色 } from '../外观/主题';
+import { use外观 } from '../store/外观状态';
 import { type 语言包 } from '@cib/i18n';
+
+/** 当前主题下的错误色与网格色（Blockly 需要具体颜色，不能直接用 var()） */
+const 错误色 = () => 读颜色('error', '#e74c3c');
+const 网格色 = () => 读颜色('grid-colour', '#bbbbbb');
 
 import * as zhHans from 'blockly/msg/zh-hans';
 import * as zhHant from 'blockly/msg/zh-hant';
@@ -64,11 +70,11 @@ function 标记诊断(工作区: Blockly.WorkspaceSvg, 诊断: 积木诊断[]) {
         // Blockly 渲染器会把样式写在路径的 style 里，优先级高于 setAttribute，
         // 直接改属性可能被覆盖，所以同时处理 style 和属性。
         if (错误列表 && 错误列表.length > 0) {
-            路径.style.stroke = '#e74c3c';
+            路径.style.stroke = 错误色();
             路径.style.strokeWidth = '4';
-            路径.setAttribute('stroke', '#e74c3c');
+            路径.setAttribute('stroke', 错误色());
             路径.setAttribute('stroke-width', '4');
-            路径.style.filter = 'drop-shadow(0 0 5px rgba(231, 76, 60, 0.95))';
+            路径.style.filter = `drop-shadow(0 0 5px ${错误色()})`;
             路径.setAttribute('data-cib-error', '1');
             积木.setTooltip?.(
                 `${积木.type}\n\n${错误列表.map((m) => `• ${m}`).join('\n')}`,
@@ -150,6 +156,8 @@ export function 画布({ 工作区, 工作流名称 }: Props) {
     const 设置工作流名称 = use编辑器((s) => s.设置工作流名称);
     const 语言包 = use语言((s) => s.语言包);
     const 语言 = use语言((s) => s.语言);
+    // 主题切换时需要重建工作区，让网格颜色等跟随主题
+    const 当前是深色 = use外观((s) => s.当前是深色);
     // 每次收到「载入图纸」请求就自增，用来触发下面的 effect 重建工作区。
     // 用订阅而不是 selector：这样即使图纸对象相同也能触发重建。
     const [载入版本, set载入版本] = useState(0);
@@ -200,7 +208,7 @@ export function 画布({ 工作区, 工作流名称 }: Props) {
 
         const ws = Blockly.inject(容器.current, {
             toolbox: 生成工具箱(积木箱, 语言包),
-            grid: { spacing: 20, length: 3, colour: '#bbbbbb', snap: true },
+            grid: { spacing: 20, length: 3, colour: 网格色(), snap: true },
             zoom: { controls: true, wheel: true, startScale: 0.9 },
             trashcan: true,
             renderer: 'zelos',
@@ -382,7 +390,7 @@ export function 画布({ 工作区, 工作流名称 }: Props) {
             // 版本自增，让所有在途的异步结果作废
             更新版本++;
         };
-    }, [积木箱, 语言, 载入版本]);
+    }, [积木箱, 语言, 载入版本, 当前是深色]);
 
     return (
         <div style={{ position: 'absolute', inset: 0 }}>
