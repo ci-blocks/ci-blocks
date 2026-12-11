@@ -195,6 +195,19 @@ export interface 语言包 {
         自定义画布背景: string;
         恢复默认: string;
         完成: string;
+        /** 全部颜色参数 */
+        颜色参数: string;
+        颜色说明: string;
+        已修改: string;
+        恢复此项: string;
+        恢复全部颜色: string;
+        撤销所有自定义: string;
+        组顶栏: string;
+        组画布: string;
+        组预览: string;
+        组面板: string;
+        组状态: string;
+        颜色: Record<string, string>;
     };
 
     同步: {
