@@ -20,15 +20,34 @@ const 网格色 = () => 读颜色('grid-colour', '#bbbbbb');
 import * as zhHans from 'blockly/msg/zh-hans';
 import * as zhHant from 'blockly/msg/zh-hant';
 import * as en from 'blockly/msg/en';
+import * as enGb from 'blockly/msg/en-gb';
 import * as ja from 'blockly/msg/ja';
+import * as ko from 'blockly/msg/ko';
+import * as fr from 'blockly/msg/fr';
+import * as de from 'blockly/msg/de';
+import * as it from 'blockly/msg/it';
+import * as es from 'blockly/msg/es';
+import * as pt from 'blockly/msg/pt';
+import * as ptBr from 'blockly/msg/pt-br';
+import * as ar from 'blockly/msg/ar';
 
+/** Blockly 自带的所有语言消息；没有对应语言的退回英文 */
 const Blockly语言包表: Record<string, any> = {
     'zh-CN': zhHans,
     'zh-HK': zhHant,
     'zh-MO': zhHant,
     'zh-TW': zhHant,
     'en-US': en,
+    'en-GB': enGb,
     'ja-JP': ja,
+    'ko-KR': ko,
+    'fr-FR': fr,
+    'de-DE': de,
+    'it-IT': it,
+    'es-ES': es,
+    'pt-PT': pt,
+    'pt-BR': ptBr,
+    'ar-SA': ar,
 };
 
 interface Props {

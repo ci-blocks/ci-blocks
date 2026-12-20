@@ -7,7 +7,16 @@ export { zhHK } from './zh-HK';
 export { zhMO } from './zh-MO';
 export { zhTW } from './zh-TW';
 export { enUS } from './en-US';
+export { enGB } from './en-GB';
 export { jaJP } from './ja-JP';
+export { koKR } from './ko-KR';
+export { frFR } from './fr-FR';
+export { deDE } from './de-DE';
+export { itIT } from './it-IT';
+export { esES } from './es-ES';
+export { ptPT } from './pt-PT';
+export { ptBR } from './pt-BR';
+export { arSA } from './ar-SA';
 
 // ========== 语言注册表（汇总） ==========
 export {

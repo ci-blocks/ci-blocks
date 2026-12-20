@@ -6,7 +6,16 @@ import { zhHK } from './zh-HK';
 import { zhMO } from './zh-MO';
 import { zhTW } from './zh-TW';
 import { enUS } from './en-US';
+import { enGB } from './en-GB';
 import { jaJP } from './ja-JP';
+import { koKR } from './ko-KR';
+import { frFR } from './fr-FR';
+import { deDE } from './de-DE';
+import { itIT } from './it-IT';
+import { esES } from './es-ES';
+import { ptPT } from './pt-PT';
+import { ptBR } from './pt-BR';
+import { arSA } from './ar-SA';
 
 /**
  * 语言注册表
@@ -25,8 +34,21 @@ export const 语言包表: Record<语言, 语言包> = {
     'zh-TW': zhTW,
     // 英语
     'en-US': enUS,
+    'en-GB': enGB,
     // 日语
     'ja-JP': jaJP,
+    // 韩语
+    'ko-KR': koKR,
+    // 欧洲语言
+    'fr-FR': frFR,
+    'de-DE': deDE,
+    'it-IT': itIT,
+    'es-ES': esES,
+    // 葡萄牙语
+    'pt-PT': ptPT,
+    'pt-BR': ptBR,
+    // 阿拉伯语
+    'ar-SA': arSA,
 };
 
 /** 按注册顺序返回所有语言代码 */

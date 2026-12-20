@@ -78,6 +78,7 @@ export const jaJP: 语言包 = {
         导出为: 'エクスポート…',
         导出GitHubYAML: 'GitHub Actions YAML (.yml)',
         导出GitLabYAML: 'GitLab CI YAML (.gitlab-ci.yml)',
+        导出GiteeYAML: 'Gitee Go YAML (.workflow/*.yml)',
         导出CircleCI: 'CircleCI Config (.circleci/config.yml)',
         导出Jenkinsfile: 'Jenkinsfile',
         导出通用YAML: '汎用 YAML (.yaml)',
@@ -195,9 +196,11 @@ export const jaJP: 语言包 = {
     },
 
     预览栏: {
+        平台标签: 'CI プラットフォーム',
         标题: 'コードプレビュー',
         平台GitHub: 'GitHub Actions',
         平台GitLab: 'GitLab CI',
+        平台Gitee: 'Gitee Go',
         平台CircleCI: 'CircleCI',
         平台Jenkins: 'Jenkins',
         生成失败: '生成に失敗しました',

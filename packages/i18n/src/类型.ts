@@ -1,4 +1,19 @@
-export type 语言 = 'zh-CN' | 'zh-HK' | 'zh-MO' | 'zh-TW' | 'en-US' | 'ja-JP';
+export type 语言 =
+    | 'zh-CN'
+    | 'zh-HK'
+    | 'zh-MO'
+    | 'zh-TW'
+    | 'en-US'
+    | 'en-GB'
+    | 'ja-JP'
+    | 'ko-KR'
+    | 'fr-FR'
+    | 'de-DE'
+    | 'it-IT'
+    | 'es-ES'
+    | 'pt-PT'
+    | 'pt-BR'
+    | 'ar-SA';
 
 export interface 语言包 {
     语言: 语言;
@@ -42,6 +57,7 @@ export interface 语言包 {
         导出为: string;
         导出GitHubYAML: string;
         导出GitLabYAML: string;
+        导出GiteeYAML: string;
         导出CircleCI: string;
         导出Jenkinsfile: string;
         导出通用YAML: string;
@@ -160,8 +176,10 @@ export interface 语言包 {
 
     预览栏: {
         标题: string;
+        平台标签: string;
         平台GitHub: string;
         平台GitLab: string;
+        平台Gitee: string;
         平台CircleCI: string;
         平台Jenkins: string;
         生成失败: string;
