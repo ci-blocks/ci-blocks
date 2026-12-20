@@ -20,6 +20,35 @@ export interface 本地化更新条目 {
 
 const zhCN: 本地化更新条目[] = [
     {
+        版本: '0.6.0',
+        日期: '2026-12-20',
+        新增: [
+            '新增 9 种语言：韩语、英语（英国）、法语、德语、意大利语、西班牙语、葡萄牙语（葡萄牙 / 巴西）、阿拉伯语（沙特阿拉伯）',
+            '语言下拉框扩充到 15 种语言，切换实时生效',
+            '每种语言都有对应的默认时区（如韩语 UTC+09:00、法语 UTC+01:00、阿拉伯语 UTC+03:00）',
+        ],
+        修复: [],
+        改进: [
+            'Blockly 自身的界面文案也跟随所选语言切换（删除积木、撤销等）',
+            '新增 9 种语言的译文与英文版结构逐项对齐，不会漏翻',
+        ],
+    },
+    {
+        版本: '0.5.4',
+        日期: '2026-12-20',
+        新增: [
+            '支持 GitLab CI：生成 .gitlab-ci.yml，使用 workflow:rules、needs、artifacts.reports.dotenv',
+            '支持 Gitee Go：生成 .workflow/*.yml 流水线，含内置 checkout / build@nodejs 步骤',
+            '顶栏新增「CI 平台」下拉框，预览栏实时切换 GitHub Actions / GitLab CI / Gitee Go 三种输出',
+            '「文件 → 导出为」新增 Gitee Go 选项；GitLab CI 导出也已接通',
+        ],
+        修复: ['修复导出 GitLab / Gitee 时提示「暂未实现」的问题'],
+        改进: [
+            '平台选择会记住（保存在浏览器本地），下次打开自动恢复',
+            '导出的文件名按平台命名：GitHub 用工作流名，GitLab 加 .gitlab-ci 后缀，Gitee 加 .workflow 后缀',
+        ],
+    },
+    {
         版本: '0.5.3',
         日期: '2026-12-11',
         新增: [
@@ -181,6 +210,35 @@ const zhCN: 本地化更新条目[] = [
 
 const zhHant: 本地化更新条目[] = [
     {
+        版本: '0.6.0',
+        日期: '2026-12-20',
+        新增: [
+            '新增 9 種語言：韓語、英語（英國）、法語、德語、義大利語、西班牙語、葡萄牙語（葡萄牙 / 巴西）、阿拉伯語（沙烏地阿拉伯）',
+            '語言下拉選單擴充到 15 種語言，切換即時生效',
+            '每種語言都有對應的預設時區（如韓語 UTC+09:00、法語 UTC+01:00、阿拉伯語 UTC+03:00）',
+        ],
+        修复: [],
+        改进: [
+            'Blockly 本身的介面文案也會跟隨所選語言切換',
+            '新增 9 種語言的譯文與英文版結構逐項對齊，不會漏翻',
+        ],
+    },
+    {
+        版本: '0.5.4',
+        日期: '2026-12-20',
+        新增: [
+            '支援 GitLab CI：產生 .gitlab-ci.yml，使用 workflow:rules、needs、artifacts.reports.dotenv',
+            '支援 Gitee Go：產生 .workflow/*.yml 流水線，含內建 checkout / build@nodejs 步驟',
+            '頂欄新增「CI 平台」下拉選單，預覽欄即時切換 GitHub Actions / GitLab CI / Gitee Go 三種輸出',
+            '「檔案 → 匯出為」新增 Gitee Go 選項；GitLab CI 匯出也已接通',
+        ],
+        修复: ['修正匯出 GitLab / Gitee 時提示「暫未實作」的問題'],
+        改进: [
+            '平台選擇會記住（儲存在瀏覽器本機），下次開啟自動恢復',
+            '匯出檔名依平台命名：GitHub 用工作流名，GitLab 加 .gitlab-ci 後綴，Gitee 加 .workflow 後綴',
+        ],
+    },
+    {
         版本: '0.5.3',
         日期: '2026-12-11',
         新增: [
@@ -303,6 +361,35 @@ const zhHant: 本地化更新条目[] = [
 
 const enUS: 本地化更新条目[] = [
     {
+        版本: '0.6.0',
+        日期: '2026-12-20',
+        新增: [
+            'Nine new languages: Korean, English (UK), French, German, Italian, Spanish, Portuguese (Portugal / Brazil) and Arabic (Saudi Arabia)',
+            'The language dropdown now lists 15 languages, switching applies immediately',
+            'Each language has its own default timezone (e.g. Korean UTC+09:00, French UTC+01:00, Arabic UTC+03:00)',
+        ],
+        修复: [],
+        改进: [
+            'Blockly built-in UI text follows the selected language too',
+            'The 9 new translations mirror the English structure key by key, so nothing is left untranslated',
+        ],
+    },
+    {
+        版本: '0.5.4',
+        日期: '2026-12-20',
+        新增: [
+            'GitLab CI support: generates .gitlab-ci.yml with workflow:rules, needs and artifacts.reports.dotenv',
+            'Gitee Go support: generates .workflow/*.yml pipelines with built-in checkout / build@nodejs steps',
+            'New CI Platform dropdown in the top bar switches the preview between GitHub Actions / GitLab CI / Gitee Go in real time',
+            'Gitee Go added to File → Export as; GitLab CI export is wired up too',
+        ],
+        修复: ['Fixed Google-style "not implemented" alert when exporting GitLab / Gitee'],
+        改进: [
+            'The platform choice is remembered in local storage',
+            'Export file names follow the platform: workflow name for GitHub, .gitlab-ci suffix for GitLab, .workflow suffix for Gitee',
+        ],
+    },
+    {
         版本: '0.5.3',
         日期: '2026-12-11',
         新增: [
@@ -413,6 +500,35 @@ const enUS: 本地化更新条目[] = [
 
 const jaJP: 本地化更新条目[] = [
     {
+        版本: '0.6.0',
+        日期: '2026-12-20',
+        新增: [
+            '9 言語を追加：韓国語、英語（イギリス）、フランス語、ドイツ語、イタリア語、スペイン語、ポルトガル語（ポルトガル / ブラジル）、アラビア語（サウジアラビア）',
+            '言語ドロップダウンが 15 言語になり、切り替えは即時反映されます',
+            '各言語にデフォルトのタイムゾーンがあります（韓国語 UTC+09:00、フランス語 UTC+01:00、アラビア語 UTC+03:00 など）',
+        ],
+        修复: [],
+        改进: [
+            'Blockly 本体の UI テキストも選択言語に追従します',
+            '新しい 9 言語の翻訳は英語版とキー単位で一致しており、未翻訳はありません',
+        ],
+    },
+    {
+        版本: '0.5.4',
+        日期: '2026-12-20',
+        新增: [
+            'GitLab CI に対応：workflow:rules、needs、artifacts.reports.dotenv を使った .gitlab-ci.yml を生成',
+            'Gitee Go に対応：checkout / build@nodejs などの組み込みステップを含む .workflow/*.yml を生成',
+            'トップバーに「CI プラットフォーム」ドロップダウンを追加し、プレビューを GitHub Actions / GitLab CI / Gitee Go でリアルタイムに切り替え',
+            '「ファイル → 名前を付けてエクスポート」に Gitee Go を追加。GitLab CI のエクスポートも対応',
+        ],
+        修复: ['GitLab / Gitee のエクスポート時に「未実装」と表示される問題を修正'],
+        改进: [
+            'プラットフォームの選択はローカルに保存され、次回起動時に復元されます',
+            'エクスポート時のファイル名はプラットフォームに応じて変わります',
+        ],
+    },
+    {
         版本: '0.5.3',
         日期: '2026-12-11',
         新增: [
@@ -514,7 +630,17 @@ const 表: Record<语言, 本地化更新条目[]> = {
     'zh-MO': zhHant,
     'zh-TW': zhHant,
     'en-US': enUS,
+    'en-GB': enUS,
     'ja-JP': jaJP,
+    // 新增语言暂时复用英文公告（后续可各自翻译）
+    'ko-KR': enUS,
+    'fr-FR': enUS,
+    'de-DE': enUS,
+    'it-IT': enUS,
+    'es-ES': enUS,
+    'pt-PT': enUS,
+    'pt-BR': enUS,
+    'ar-SA': enUS,
 };
 
 /** 取当前语言的更新公告；找不到时回退到简体中文 */

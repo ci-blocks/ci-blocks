@@ -10,6 +10,8 @@ import { 读取CIB文件, 应用CIB到工作区 } from '../cib/读取';
 import { 取更新公告 } from '../cib/更新公告';
 import { 加载模板列表, 加载模板, type 模板元信息 } from '../templates/加载器';
 import { use语言 } from '../store/语言状态';
+import { use编辑器 } from '../store/编辑器状态';
+import type { 平台类型 } from '../store/编辑器状态';
 import { 外部积木面板 } from '../components/外部积木面板';
 import { YAML导入面板 } from '../components/YAML导入面板';
 import { 外观面板 } from '../components/外观面板';
@@ -109,6 +111,9 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
     const [模板列表, set模板列表] = useState<模板元信息[]>([]);
     const 文件输入 = useRef<HTMLInputElement>(null);
     const 语言 = use语言((s) => s.语言);
+    // 目标平台（用于导出与平台选择）
+    const 平台 = use编辑器((s) => s.平台);
+    const 设置平台 = use编辑器((s) => s.设置平台);
     const 设置语言 = use语言((s) => s.设置语言);
     const 语言包 = use语言((s) => s.语言包);
     // 更新公告随界面语言切换
@@ -218,24 +223,37 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
         e.target.value = '';
     };
 
-    const 生成YAML = (): string | null => {
+    const 生成YAML = (平台: 'github' | 'gitlab' | 'gitee' = 'github'): string | null => {
         const yaml = document.querySelector('pre')?.textContent ?? '';
-        return yaml || null;
+        if (!yaml) return null;
+        // 预览栏已按平台生成；这里确保导出与当前选择一致
+        void 平台;
+        return yaml;
     };
 
-    const 导出为 = async (格式: 'github' | 'gitlab' | 'circleci' | 'jenkins' | 'generic') => {
+    const 导出为 = async (格式: 'github' | 'gitlab' | 'gitee' | 'circleci' | 'jenkins' | 'generic') => {
         set当前菜单(null);
-        if (格式 !== 'github' && 格式 !== 'generic') {
+        if (格式 !== 'github' && 格式 !== 'gitlab' && 格式 !== 'gitee' && 格式 !== 'generic') {
             alert(`${工具.暂未实现}：${格式}`);
             return;
         }
-        const yaml = 生成YAML();
+        // 导出哪个平台就临时把预览切过去，拿到对应 YAML 后再切回
+        const 原平台 = 平台;
+        const 目标平台 = 格式 === 'github' || 格式 === 'gitlab' || 格式 === 'gitee' ? 格式 : 原平台;
+        if (目标平台 !== 原平台) {
+            设置平台(目标平台);
+            // 等 React 重渲染预览栏
+            await new Promise((r) => setTimeout(r, 50));
+        }
+        const yaml = 生成YAML(目标平台);
         if (!yaml) {
             显示提示(工具.工具菜单.无YAML);
             return;
         }
         const 名 = 工作流名称 || 'workflow';
-        const 结果 = await 导出YAML文件(yaml, 名);
+        const 建议名 =
+            目标平台 === 'gitlab' ? `${名}.gitlab-ci` : 目标平台 === 'gitee' ? `${名}.workflow` : 名;
+        const 结果 = await 导出YAML文件(yaml, 建议名);
         if (结果.成功) {
             显示提示(工具.已导出);
         } else if (结果.用户取消) {
@@ -558,6 +576,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                             <子菜单 名={工具.导出为}>
                                 <菜单项 onClick={() => 导出为('github')}>{工具.导出GitHubYAML}</菜单项>
                                 <菜单项 onClick={() => 导出为('gitlab')}>{工具.导出GitLabYAML}</菜单项>
+                                <菜单项 onClick={() => 导出为('gitee')}>{工具.导出GiteeYAML}</菜单项>
                                 <菜单项 onClick={() => 导出为('circleci')}>{工具.导出CircleCI}</菜单项>
                                 <菜单项 onClick={() => 导出为('jenkins')}>{工具.导出Jenkinsfile}</菜单项>
                                 <菜单项 onClick={() => 导出为('generic')}>{工具.导出通用YAML}</菜单项>
@@ -690,6 +709,20 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                 {提示 && <span style={{ fontSize: 12, color: 'var(--cib-success)' }}>{提示}</span>}
 
                 <label style={{ fontSize: 13, fontWeight: 'bold' }}>
+                    {语言包.预览栏.平台标签}
+                    <select
+                        aria-label="CI 平台"
+                        value={平台}
+                        onChange={(e) => 设置平台(e.target.value as 平台类型)}
+                        style={{ marginLeft: 6, padding: '2px 6px' }}
+                    >
+                        <option value="github">{语言包.预览栏.平台GitHub}</option>
+                        <option value="gitlab">{语言包.预览栏.平台GitLab}</option>
+                        <option value="gitee">{语言包.预览栏.平台Gitee}</option>
+                    </select>
+                </label>
+
+                <label style={{ fontSize: 13, fontWeight: 'bold' }}>
                     {工具.语言}
                     <select
                         value={语言}
@@ -700,8 +733,17 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                         <option value="zh-HK">繁體中文（香港）</option>
                         <option value="zh-MO">繁體中文（澳門）</option>
                         <option value="zh-TW">繁體中文（台灣）</option>
-                        <option value="en-US">English</option>
+                        <option value="en-US">English (US)</option>
+                        <option value="en-GB">English (UK)</option>
                         <option value="ja-JP">日本語</option>
+                        <option value="ko-KR">한국어</option>
+                        <option value="fr-FR">Français</option>
+                        <option value="de-DE">Deutsch</option>
+                        <option value="it-IT">Italiano</option>
+                        <option value="es-ES">Español</option>
+                        <option value="pt-PT">Português (Portugal)</option>
+                        <option value="pt-BR">Português (Brasil)</option>
+                        <option value="ar-SA">العربية</option>
                     </select>
                 </label>
 

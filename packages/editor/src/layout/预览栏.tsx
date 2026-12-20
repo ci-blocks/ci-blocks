@@ -1,30 +1,33 @@
 import { useMemo } from 'react';
 import { use编辑器 } from '../store/编辑器状态';
 import { use语言 } from '../store/语言状态';
-import { 生成GitHubYAML, type IR工作流 } from '@cib/core';
+import { 生成GitHubYAML, 生成GitLabYAML, 生成GiteeYAML, type IR工作流 } from '@cib/core';
+import type { 平台类型 } from '../store/编辑器状态';
 
 interface Props {
     工作流名称?: string;
-    平台?: 'github' | 'gitlab' | 'circleci' | 'jenkins';
+    /** 指定平台覆盖 store 里的选择（不传则用 store 的） */
+    平台?: 平台类型;
 }
 
-export function 预览栏({ 工作流名称, 平台 = 'github' }: Props) {
+export function 预览栏({ 工作流名称, 平台 }: Props) {
     const IR = use编辑器((s) => s.IR);
     const 语言包 = use语言((s) => s.语言包);
     const 诊断 = use编辑器((s) => s.诊断);
-    // 工作流名称：优先用画布上「名称：…」文本框里的值，其次用顶部输入框
     const 画布名称 = use编辑器((s) => s.工作流名称);
+    const 当前平台 = use编辑器((s) => s.平台);
+    const 实际平台 = 平台 ?? 当前平台;
     const 名称 = 画布名称?.trim() || 工作流名称 || 语言包.通用.未命名工作流;
 
     const 平台名 = useMemo(() => {
-        switch (平台) {
-            case 'github': return 语言包.预览栏.平台GitHub;
+        switch (实际平台) {
             case 'gitlab': return 语言包.预览栏.平台GitLab;
-            case 'circleci': return 语言包.预览栏.平台CircleCI;
-            case 'jenkins': return 语言包.预览栏.平台Jenkins;
-            default: return 语言包.预览栏.平台GitHub;
+            case 'gitee': return 语言包.预览栏.平台Gitee;
+            case 'github':
+            default:
+                return 语言包.预览栏.平台GitHub;
         }
-    }, [平台, 语言包]);
+    }, [实际平台, 语言包]);
 
     const 代码 = useMemo(() => {
         try {
@@ -35,9 +38,11 @@ export function 预览栏({ 工作流名称, 平台 = 'github' }: Props) {
                 ],
                 节点: IR,
             };
-
-            // 未来：按平台选 emitter
-            switch (平台) {
+            switch (实际平台) {
+                case 'gitlab':
+                    return 生成GitLabYAML(工作流, 语言包);
+                case 'gitee':
+                    return 生成GiteeYAML(工作流, 语言包);
                 case 'github':
                 default:
                     return 生成GitHubYAML(工作流, 语言包);
@@ -45,7 +50,7 @@ export function 预览栏({ 工作流名称, 平台 = 'github' }: Props) {
         } catch (e) {
             return `# ${语言包.预览栏.生成失败}：${(e as Error).message}`;
         }
-    }, [IR, 名称, 语言包, 平台]);
+    }, [IR, 名称, 语言包, 实际平台]);
 
     const 错误数 = 诊断.filter((d) => d.级别 === '错误').length;
     const 警告数 = 诊断.length - 错误数;

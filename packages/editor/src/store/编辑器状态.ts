@@ -3,8 +3,10 @@ import type { CIBBlock } from '@cib/block-sdk';
 import type { IRNode } from '@cib/core';
 import type { 积木诊断 } from '../blockly/诊断';
 
-export interface 外部积木条目 {
-    id: string;
+/** 支持生成的目标平台 */
+export type 平台类型 = 'github' | 'gitlab' | 'gitee';
+
+export interface 外部积木条目 {    id: string;
     名称: string;
     url: string;
     来源: 'URL' | '本地';
@@ -41,6 +43,26 @@ interface 编辑器状态 {
     /** 当前工作流名称（YAML 的 name）；由画布扫描「文本框」积木得出 */
     工作流名称: string;
     设置工作流名称: (名称: string) => void;
+
+    /** 当前预览/导出的目标平台 */
+    平台: 平台类型;
+    设置平台: (p: 平台类型) => void;
+}
+
+const 平台存储键 = 'cib-platform';
+
+function 读平台(): 平台类型 {
+    try {
+        const v = localStorage.getItem(平台存储键);
+        if (v === 'github' || v === 'gitlab' || v === 'gitee') return v;
+    } catch {}
+    return 'github';
+}
+
+function 写平台(p: 平台类型) {
+    try {
+        localStorage.setItem(平台存储键, p);
+    } catch {}
 }
 
 function 取外部成功积木(列表: 外部积木条目[]): CIBBlock<any>[] {
@@ -109,6 +131,12 @@ export const use编辑器 = create<编辑器状态>((set) => ({
 
     工作流名称: '',
     设置工作流名称: (名称) => set({ 工作流名称: 名称 }),
+
+    平台: 读平台(),
+    设置平台: (平台) => {
+        写平台(平台);
+        set({ 平台 });
+    },
 }));
 
 /** 兼容旧 API：全局导出 设置积木箱 */

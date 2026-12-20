@@ -30,7 +30,16 @@ const 语言默认时区: Record<string, string> = {
     'zh-MO': 'UTC+08:00',
     'zh-TW': 'UTC+08:00',
     'en-US': 'UTC-08:00',
+    'en-GB': 'UTC+00:00',
     'ja-JP': 'UTC+09:00',
+    'ko-KR': 'UTC+09:00',
+    'fr-FR': 'UTC+01:00',
+    'de-DE': 'UTC+01:00',
+    'it-IT': 'UTC+01:00',
+    'es-ES': 'UTC+01:00',
+    'pt-PT': 'UTC+00:00',
+    'pt-BR': 'UTC-03:00',
+    'ar-SA': 'UTC+03:00',
 };
 
 function 默认时区(语言: string): string {

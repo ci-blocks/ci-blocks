@@ -41,6 +41,7 @@ export const enUS: 语言包 = {
     导出为: 'Export As…',
     导出GitHubYAML: 'GitHub Actions YAML (.yml)',
     导出GitLabYAML: 'GitLab CI YAML (.gitlab-ci.yml)',
+    导出GiteeYAML: 'Gitee Go YAML (.workflow/*.yml)',
     导出CircleCI: 'CircleCI Config (.circleci/config.yml)',
     导出Jenkinsfile: 'Jenkinsfile',
     导出通用YAML: 'Generic YAML (.yaml)',
@@ -160,9 +161,11 @@ export const enUS: 语言包 = {
   },
 
   预览栏: {
+    平台标签: 'CI Platform',
     标题: 'Code Preview',
     平台GitHub: 'GitHub Actions',
     平台GitLab: 'GitLab CI',
+    平台Gitee: 'Gitee Go',
     平台CircleCI: 'CircleCI',
     平台Jenkins: 'Jenkins',
     生成失败: 'Generation failed',
