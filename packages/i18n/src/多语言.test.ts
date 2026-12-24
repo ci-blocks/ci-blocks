@@ -31,11 +31,11 @@ describe('多语言完整性', () => {
         }
     });
 
-    it('每种语言都有 37 个颜色键和 15 个积木键', () => {
+    it('每种语言都有 37 个颜色键和 18 个积木键', () => {
         for (const 代码 of 语言顺序) {
             const 包 = 语言包表[代码] as any;
             expect(Object.keys(包.外观.颜色).length, `${代码} 颜色键`).toBe(37);
-            expect(Object.keys(包.积木).length, `${代码} 积木键`).toBe(15);
+            expect(Object.keys(包.积木).length, `${代码} 积木键`).toBe(18);
         }
     });
 

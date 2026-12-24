@@ -18,6 +18,9 @@ import {
     追根溯源,
     契约对应,
     部署GitHubPages,
+    部署GitLab,
+    部署Gitee,
+    邮件通知,
     文本框,
 } from '@cib/blocks-official';
 import { use编辑器 } from '../store/编辑器状态';
@@ -44,6 +47,9 @@ const 内置积木 = [
     追根溯源,
     契约对应,
     部署GitHubPages,
+    部署GitLab,
+    部署Gitee,
+    邮件通知,
 ];
 
 export function 三栏布局() {

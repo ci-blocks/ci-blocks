@@ -1,5 +1,5 @@
 # CI Blocks（CI 积木）
-## Ver. 0.6.0
+## Ver. 0.7.0
 
 > 用搭积木的方式生成 CI 脚本。让"配 CI"从填坑变成玩乐高。
 
@@ -215,14 +215,17 @@ GitHub Actions / GitLab CI / Gitee Go YAML
 | 积木 | id | 状态 |
 |---|---|---|
 | 行为记录 | `cib/audit` | ✅ 已实现 |
+| 邮件通知 | `cib/email-notify` | ✅ 已实现 |
 
 ### 部署（🚀）
 
 | 积木 | id | 状态 |
 |---|---|---|
 | 部署到 GitHub Pages | `cib/deploy-gh-pages` | ✅ 已实现 |
+| 部署到 GitLab | `cib/deploy-gitlab` | ✅ 已实现 |
+| 部署到 Gitee | `cib/deploy-gitee` | ✅ 已实现 |
 
-**共 14 个积木，9 个分类。**
+**共 18 个积木，9 个分类。**
 
 ---
 
@@ -317,8 +320,36 @@ GitHub Actions / GitLab CI / Gitee Go YAML
 - **发布目录**：如 `dist`
 - **目标分支**：如 `gh-pages`
 - **环境**：GitHub 环境名
-- **CNAME**：自定义域名
 - **场景**：静态站自动发布
+
+### 部署到 GitLab `cib/deploy-gitlab`
+
+把构建产物发布到 GitLab Pages。
+
+- **发布目录**：如 `public`
+- **部署方式**：`GitLab Pages`（原生发布）或 `通用 Pages`（推送到分支）
+- **目标分支**：通用 Pages 模式下推送到的分支
+- **环境 / 环境 URL**：部署环境信息
+- **场景**：GitLab 仓库的静态站发布
+
+### 部署到 Gitee `cib/deploy-gitee`
+
+把构建产物推送到 Gitee Pages 使用的分支。
+
+- **发布目录**：如 `public`
+- **分支**：`master` / `gh-pages` / 自定义
+- **环境 / 环境 URL**：部署环境信息
+- **场景**：Gitee 仓库的 Pages 发布（推送后在「服务 → Gitee Pages」中更新）
+
+### 邮件通知 `cib/email-notify`
+
+流水线结束后发送邮件通知。
+
+- **邮件地址**：**支持换行输入多个**，也兼容逗号 / 分号分隔；会自动去重并校验格式
+- **标题 / 正文**：邮件内容，可用 `${{ ... }}` 变量
+- **何时发送**：由「工作流判定条件」积木决定（把它接在判定分支里即可），邮件积木本身不写判定条件
+- **需在仓库 Secrets 中配置**：`MAIL_SERVER`、`MAIL_PORT`、`MAIL_USERNAME`、`MAIL_PASSWORD`、`MAIL_FROM`
+- **场景**：构建结果通知、值班告警
 
 ---
 

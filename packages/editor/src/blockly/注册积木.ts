@@ -439,6 +439,42 @@ function 注册越权控制积木(block: CIBBlock<any>, 包: 语言包) {
     };
 }
 
+// ========== 特殊积木：邮件通知（邮件地址支持换行输入多个） ==========
+function 注册邮件通知积木(block: CIBBlock<any>, 包: 语言包) {
+    const 积木名 = 取积木名(包, block.id, block.keyword);
+    const 图标 = block.meta.icon ?? '📧';
+    const 字段名 = (键: string) => 取字段名(包, block.id, 键, 键);
+    const 颜色 = 分类颜色[block.category] ?? 0;
+    const 提示 = 包.积木[block.id]?.描述 ?? block.meta.描述;
+
+    Blockly.Blocks[block.id] = {
+        init(this: Blockly.Block) {
+            this.appendDummyInput('头部').appendField(`${图标} ${积木名}`);
+
+            // 邮件地址：多行输入，一行一个（也兼容逗号分隔）
+            this.appendDummyInput('地址行')
+                .appendField(`${字段名('邮件地址')}:`)
+                .appendField(
+                    new FieldMultilineInput('dev@example.com\nops@example.com'),
+                    '邮件地址',
+                );
+
+            this.appendDummyInput('标题行')
+                .appendField(`${字段名('标题')}:`)
+                .appendField(new Blockly.FieldTextInput('CI 构建通知'), '标题');
+
+            this.appendDummyInput('正文行')
+                .appendField(`${字段名('正文')}:`)
+                .appendField(new Blockly.FieldTextInput('构建完成'), '正文');
+
+            this.setPreviousStatement(true, null);
+            this.setNextStatement(true, null);
+            this.setColour(颜色);
+            this.setTooltip(提示);
+        },
+    };
+}
+
 // ========== 通用积木定义 ==========
 function 生成定义(block: CIBBlock<any>, 包: 语言包): any {
     const 字段列表 = block.schema;
@@ -545,8 +581,13 @@ export function 注册积木(block: CIBBlock<any>, 包: 语言包) {
         已注册.add(key);
         return;
     }
-    if (block.id === 'cib/ownership-guard') {
+     if (block.id === 'cib/ownership-guard') {
         注册越权控制积木(block, 包);
+        已注册.add(key);
+        return;
+    }
+    if (block.id === 'cib/email-notify') {
+        注册邮件通知积木(block, 包);
         已注册.add(key);
         return;
     }

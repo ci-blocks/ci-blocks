@@ -6,7 +6,6 @@ export interface 部署GitHubPages输入 {
     环境: string;
     环境URL?: string;
     保留历史: '是' | '否';
-    CNAME?: string;
 }
 
 export const 部署GitHubPages = 定义积木<部署GitHubPages输入>({
@@ -54,11 +53,6 @@ export const 部署GitHubPages = 定义积木<部署GitHubPages输入>({
             默认: '否',
             说明: '保留 gh-pages 分支的旧文件',
         },
-        {
-            键: 'CNAME',
-            类型: '文本',
-            说明: '自定义域名，如 www.example.com（留空则用默认）',
-        },
     ],
     生成IR: (输入): IRNode[] => {
         const 发布目录 = 输入.发布目录 ?? 'dist';
@@ -66,7 +60,6 @@ export const 部署GitHubPages = 定义积木<部署GitHubPages输入>({
         const 环境 = 输入.环境 ?? 'production';
         const 环境URL = 输入.环境URL ?? '';
         const 保留历史 = 输入.保留历史 ?? '否';
-        const CNAME = 输入.CNAME ?? '';
 
         const 步骤: IR步骤[] = [];
 
@@ -85,9 +78,6 @@ export const 部署GitHubPages = 定义积木<部署GitHubPages输入>({
             publish_branch: 目标分支,
             keep_files: 保留历史 === '是',
         };
-        if (CNAME.trim()) {
-            with值.cname = CNAME;
-        }
 
         步骤.push({
             kind: '步骤',

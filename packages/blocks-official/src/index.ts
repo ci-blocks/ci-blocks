@@ -6,6 +6,9 @@ import { 自动编译 } from './build/block';
 import { 契约对应 } from './contract/block';
 import { 次数铡刀 } from './count-gate/block';
 import { 部署GitHubPages } from './deploy-gh-pages/block';
+import { 部署Gitee } from './deploy-gitee/block';
+import { 部署GitLab } from './deploy-gitlab/block';
+import { 邮件通知 } from './email-notify/block';
 import { 行为条件 } from './if-action/block';
 import { 分支条件 } from './if-branch/block';
 import { 工作流判定条件 } from './if-workflow/block';
@@ -28,6 +31,12 @@ export { 次数铡刀 };
 export type { 次数铡刀输入 } from './count-gate/block';
 export { 部署GitHubPages };
 export type { 部署GitHubPages输入 } from './deploy-gh-pages/block';
+export { 部署Gitee };
+export type { 部署Gitee输入 } from './deploy-gitee/block';
+export { 部署GitLab };
+export type { 部署GitLab输入 } from './deploy-gitlab/block';
+export { 邮件通知 };
+export type { 邮件通知输入 } from './email-notify/block';
 export { 行为条件 };
 export type { 行为条件输入 } from './if-action/block';
 export { 分支条件 };
@@ -55,6 +64,9 @@ export const 所有积木 = [
   契约对应,
   次数铡刀,
   部署GitHubPages,
+  部署Gitee,
+  部署GitLab,
+  邮件通知,
   行为条件,
   分支条件,
   工作流判定条件,
