@@ -485,7 +485,6 @@ export const zhHK: 语言包 = {
                 环境: '環境',
                 环境URL: '環境 URL',
                 保留历史: '保留歷史',
-                CNAME: 'CNAME',
             },
             选项: { 是: '是', 否: '否' },
         },
@@ -496,7 +495,25 @@ export const zhHK: 语言包 = {
                 内容: '內容',
             },
         },
+                'cib/deploy-gitlab': {
+                        keyword: '部署到 GitLab',
+                        描述: '把构建产物发布到 GitLab Pages',
+                        字段: { 发布目录: '发布目录', 环境: '环境', 环境URL: '环境 URL', 部署方式: '部署方式', 目标分支: '目标分支', 保留历史: '保留历史' },
+                        选项: { 'GitLab Pages': 'GitLab Pages', '通用 Pages': '通用 Pages', 是: '是', 否: '否' },
+                },
+                'cib/deploy-gitee': {
+                        keyword: '部署到 Gitee',
+                        描述: '把构建产物发布到 Gitee Pages',
+                        字段: { 发布目录: '发布目录', 环境: '环境', 环境URL: '环境 URL', 多选分支: '多选分支', 目标分支: '目标分支' },
+                        选项: { master: 'master', 'gh-pages': 'gh-pages', 自定义: '自定义' },
+                },
+                'cib/email-notify': {
+                        keyword: '邮件通知',
+                        描述: '流水线结束后发送邮件通知（邮件地址支持换行输入多个）',
+                        字段: { 邮件地址: '邮件地址', 标题: '标题', 正文: '正文' },
+                },
     },
+
     CI日志: {
         时间检查: '時間檢查（%1）',
         次数检查: '次數檢查（%1）',

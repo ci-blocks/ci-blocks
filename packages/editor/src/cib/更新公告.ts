@@ -20,6 +20,20 @@ export interface 本地化更新条目 {
 
 const zhCN: 本地化更新条目[] = [
     {
+        版本: '0.7.0',
+        日期: '2026-12-24',
+        新增: [
+            '新增「邮件通知」积木：流水线结束后发送邮件，邮件地址支持换行输入多个（也兼容逗号 / 分号分隔）',
+            '新增「部署到 GitLab」积木：支持 GitLab Pages 原生发布与通用 Pages（推送到目标分支）两种方式',
+            '新增「部署到 Gitee」积木：推送构建产物到 Gitee Pages 分支',
+        ],
+        修复: [],
+        改进: [
+            '邮件地址会自动去重并做格式校验，非法地址会标红提示',
+            '部署积木支持填写部署环境与环境 URL，与 GitHub Pages 保持一致',
+        ],
+    },
+    {
         版本: '0.6.0',
         日期: '2026-12-20',
         新增: [
@@ -210,6 +224,20 @@ const zhCN: 本地化更新条目[] = [
 
 const zhHant: 本地化更新条目[] = [
     {
+        版本: '0.7.0',
+        日期: '2026-12-24',
+        新增: [
+            '新增「郵件通知」積木：流水線結束後寄送郵件，郵件地址支援換行輸入多個（也支援逗號 / 分號分隔）',
+            '新增「部署到 GitLab」積木：支援 GitLab Pages 原生發佈與通用 Pages（推送到目標分支）兩種方式',
+            '新增「部署到 Gitee」積木：推送建置產物到 Gitee Pages 分支',
+        ],
+        修复: [],
+        改进: [
+            '郵件地址會自動去重並做格式檢查，非法地址會標紅提示',
+            '部署積木支援填寫部署環境與環境 URL，與 GitHub Pages 保持一致',
+        ],
+    },
+    {
         版本: '0.6.0',
         日期: '2026-12-20',
         新增: [
@@ -361,6 +389,20 @@ const zhHant: 本地化更新条目[] = [
 
 const enUS: 本地化更新条目[] = [
     {
+        版本: '0.7.0',
+        日期: '2026-12-24',
+        新增: [
+            'New "Email Notification" block: send an email after the pipeline finishes; multiple addresses, one per line (commas / semicolons also work)',
+            'New "Deploy to GitLab" block: native GitLab Pages or generic Pages (push to target branch)',
+            'New "Deploy to Gitee" block: push build output to the Gitee Pages branch',
+        ],
+        修复: [],
+        改进: [
+            'Email addresses are de-duplicated and format-checked; invalid addresses are highlighted in red',
+            'Deployment blocks support an environment and environment URL, like GitHub Pages',
+        ],
+    },
+    {
         版本: '0.6.0',
         日期: '2026-12-20',
         新增: [
@@ -499,6 +541,20 @@ const enUS: 本地化更新条目[] = [
 ];
 
 const jaJP: 本地化更新条目[] = [
+    {
+        版本: '0.7.0',
+        日期: '2026-12-24',
+        新增: [
+            '「メール通知」ブロックを追加：パイプライン終了後にメールを送信。複数アドレスを 1 行に 1 つ入力（カンマ・セミコロン区切りも可）',
+            '「GitLab にデプロイ」ブロックを追加：GitLab Pages ネイティブ公開と汎用 Pages（対象ブランチへプッシュ）の 2 方式',
+            '「Gitee にデプロイ」ブロックを追加：ビルド成果物を Gitee Pages ブランチへプッシュ',
+        ],
+        修复: [],
+        改进: [
+            'メールアドレスは自動的に重複除去・形式チェックされ、不正なアドレスは赤く表示されます',
+            'デプロイブロックで環境と環境 URL を入力できます（GitHub Pages と同様）',
+        ],
+    },
     {
         版本: '0.6.0',
         日期: '2026-12-20',

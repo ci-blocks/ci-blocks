@@ -484,7 +484,6 @@ export const koKR: 语言包 = {
         环境: '환경',
         环境URL: '환경 URL',
         保留历史: '기록 유지',
-        CNAME: 'CNAME',
       },
       选项: { 是: '예', 否: '아니요' },
     },
@@ -495,6 +494,23 @@ export const koKR: 语言包 = {
         内容: '내용',
       },
     },
+        'cib/deploy-gitlab': {
+            keyword: 'Deploy to GitLab',
+            描述: 'Publish build output to GitLab Pages',
+            字段: { 发布目录: 'Publish directory', 环境: 'Environment', 环境URL: 'Environment URL', 部署方式: 'Deployment method', 目标分支: 'Target branch', 保留历史: 'Keep history' },
+            选项: { 'GitLab Pages': 'GitLab Pages', '通用 Pages': 'Generic Pages', 是: 'Yes', 否: 'No' },
+        },
+        'cib/deploy-gitee': {
+            keyword: 'Deploy to Gitee',
+            描述: 'Publish build output to Gitee Pages',
+            字段: { 发布目录: 'Publish directory', 环境: 'Environment', 环境URL: 'Environment URL', 多选分支: 'Branch', 目标分支: 'Target branch' },
+            选项: { master: 'master', 'gh-pages': 'gh-pages', 自定义: 'Custom' },
+        },
+        'cib/email-notify': {
+            keyword: 'Email Notification',
+            描述: 'Send an email after the pipeline finishes (multiple addresses, one per line)',
+            字段: { 邮件地址: 'Email addresses', 标题: 'Subject', 正文: 'Body' },
+        },
   },
   CI日志: {
     时间检查: '시간 검사 (%1)',
