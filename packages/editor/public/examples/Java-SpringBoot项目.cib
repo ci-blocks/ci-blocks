@@ -1,0 +1,209 @@
+{
+  "格式": "cib",
+  "版本": "0.7.1",
+  "保存时间": "2026-12-27T07:43:32.420Z",
+  "语言": "zh-CN",
+  "工作流名称": "未命名工作流",
+  "工作区": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "cib/if-action",
+          "id": "!y+j^@DXrDQ1*PT`%[k8",
+          "x": 390,
+          "y": 210,
+          "fields": {
+            "事件": "push"
+          },
+          "inputs": {
+            "分支块": {
+              "block": {
+                "type": "cib/if-branch",
+                "id": "2cX6y`8Ri9]6iwsHFc#^",
+                "fields": {
+                  "过滤键": "branches",
+                  "过滤值": "main"
+                }
+              }
+            },
+            "作业块": {
+              "block": {
+                "type": "cib/ownership-guard",
+                "id": "RJ,ir9C$}acrW8j[Nh7;",
+                "fields": {
+                  "负责人表": "alice: frontend/**\nbob: backend/**",
+                  "操作类型": "force push",
+                  "违规动作": "拒绝合并",
+                  "豁免者": "admin,ci-bot"
+                },
+                "next": {
+                  "block": {
+                    "type": "cib/time-gate",
+                    "id": ")IN;F8sZ4Os_T)-u}-x?",
+                    "fields": {
+                      "比较": "之前",
+                      "基准时间_年": "2028",
+                      "基准时间_月": "01",
+                      "基准时间_日": "01",
+                      "基准时间_时": "00",
+                      "基准时间_分": "00",
+                      "基准时间_秒": "00",
+                      "时区": "UTC+08:00"
+                    },
+                    "inputs": {
+                      "通过块": {
+                        "block": {
+                          "type": "cib/count-gate",
+                          "id": "Qo9:|pL2t:}N;B1w-CY~",
+                          "fields": {
+                            "计数来源": "仓库总提交数",
+                            "比较": "未达",
+                            "阈值": "50",
+                            "计数范围": "本次 push 内",
+                            "模式": "硬拦截"
+                          },
+                          "inputs": {
+                            "通过块": {
+                              "block": {
+                                "type": "cib/if-workflow",
+                                "id": "MvY{DJT^4z%UEY3CP8c2",
+                                "inputs": {
+                                  "判定工作流块": {
+                                    "block": {
+                                      "type": "cib/contract",
+                                      "id": "DUnqyM]7CP3KaKUJE$Dh",
+                                      "fields": {
+                                        "契约类型": "OpenAPI",
+                                        "契约文件": "api/openapi.yaml",
+                                        "校验命令": "npx openapi-diff api/openapi.yaml api/openapi.yaml",
+                                        "工作目录": ".",
+                                        "超时分钟": "10",
+                                        "上传差异报告": "是",
+                                        "报告路径": "contract-diff/",
+                                        "失败动作": "拒绝",
+                                        "安装依赖": "不安装",
+                                        "安装命令": ""
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "cib/build",
+                                          "id": "D(#Zi8@L%uBRj0ox1lf.",
+                                          "fields": {
+                                            "工具链": "Java",
+                                            "版本": "22",
+                                            "缓存": "开",
+                                            "构建命令": "build",
+                                            "工作目录": "."
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "成功块": {
+                                    "block": {
+                                      "type": "cib/if-workflow",
+                                      "id": "D]^^.Kd:jEo,mG5~tXe!",
+                                      "inputs": {
+                                        "判定工作流块": {
+                                          "block": {
+                                            "type": "cib/test-report",
+                                            "id": "]_SHA{/^w,(0*uAn*$,w",
+                                            "fields": {
+                                              "测试框架": "JUnit (Gradle)",
+                                              "测试命令": "",
+                                              "安装依赖": "不安装",
+                                              "安装命令": "",
+                                              "工作目录": ".",
+                                              "超时分钟": "15",
+                                              "上传报告": "是",
+                                              "失败动作": "拒绝"
+                                            }
+                                          }
+                                        },
+                                        "成功块": {
+                                          "block": {
+                                            "type": "cib/email-notify",
+                                            "id": "A1~5jyP{hI.*]7t-GhMp",
+                                            "fields": {
+                                              "邮件地址": "dev@example.com\nops@example.com",
+                                              "标题": "CI 测试完成",
+                                              "正文": "构建、测试完成，可立即部署"
+                                            }
+                                          }
+                                        },
+                                        "失败块": {
+                                          "block": {
+                                            "type": "cib/email-notify",
+                                            "id": "us+08(?*];bY43F6G-`R",
+                                            "fields": {
+                                              "邮件地址": "dev@example.com\nops@example.com",
+                                              "标题": "CI 测试失败",
+                                              "正文": "测试失败"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "失败块": {
+                                    "block": {
+                                      "type": "cib/email-notify",
+                                      "id": "t3WdkL?RZ(KwZDeD_g`i",
+                                      "fields": {
+                                        "邮件地址": "dev@example.com\nops@example.com",
+                                        "标题": "CI 构建失败",
+                                        "正文": "构建失败"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "失败块": {
+                              "block": {
+                                "type": "cib/email-notify",
+                                "id": "9W:n|;],FSl#/2.NMUsZ",
+                                "fields": {
+                                  "邮件地址": "dev@example.com\nops@example.com",
+                                  "标题": "次数拦截未通过",
+                                  "正文": "仓库上传次数已到达硬拦截标准，请求驳回。"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "失败块": {
+                        "block": {
+                          "type": "cib/email-notify",
+                          "id": "`D`F?jqgOr(mJN@y!K9o",
+                          "fields": {
+                            "邮件地址": "dev@example.com\nops@example.com",
+                            "标题": "时间拦截未通过",
+                            "正文": "您的上传时间不合规，请求驳回。"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "next": {
+            "block": {
+              "type": "cib/audit",
+              "id": ".k-Nfvo|J%1-m+f@yw2U",
+              "fields": {
+                "日志路径": ".cib-audit/",
+                "保留天数": "30",
+                "上传产物": "是"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
