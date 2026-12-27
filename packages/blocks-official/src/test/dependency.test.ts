@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { 成品校验, 校验前置积木 } from '../test/block';
+import { 成品校验 } from '../test/block';
 import { 自动编译 } from '../build/block';
 import type { IR作业 } from '@cib/block-sdk';
 
 const 作业 = (irs: any): IR作业 => irs[0];
 
-describe('成品校验：依赖必须紧跟自动编译', () => {
-    it('前面是自动编译 → 不报错，也不自带 needs（由编辑器填）', () => {
+describe('成品校验：不再限制前置积木', () => {
+    it('前面是自动编译 → 不报错，也不自带 needs（由编辑器/emitter 串行）', () => {
         const irs = 成品校验.生成IR(
             { 测试命令: 'npm test', 上传报告: '否' },
             { 工作流名称: 'x', 前一个积木类型: 'cib/build', 前一个作业Id: 'build' },
@@ -15,33 +15,25 @@ describe('成品校验：依赖必须紧跟自动编译', () => {
         expect(作业(irs).needs).toBeUndefined();
     });
 
-    it('前面不是自动编译 → 诊断错误', () => {
+    it('前面是别的积木（如契约对应）→ 不再报错', () => {
         const irs = 成品校验.生成IR(
             { 测试命令: 'npm test', 上传报告: '否' },
             { 工作流名称: 'x', 前一个积木类型: 'cib/contract' },
         );
-        const 诊断 = 作业(irs).诊断!;
-        expect(诊断).toHaveLength(1);
-        expect(诊断[0].级别).toBe('错误');
-        expect(诊断[0].消息).toContain('自动编译');
+        expect(作业(irs).诊断).toBeUndefined();
     });
 
-    it('前面没有积木 → 诊断错误', () => {
+    it('前面没有积木 → 不再报错', () => {
         const irs = 成品校验.生成IR(
             { 测试命令: 'npm test', 上传报告: '否' },
             { 工作流名称: 'x' },
         );
-        expect(作业(irs).诊断?.[0].级别).toBe('错误');
-        expect(作业(irs).诊断?.[0].消息).toContain('前面没有积木');
+        expect(作业(irs).诊断).toBeUndefined();
     });
 
-    it('上下文里没有前一块积木（如单独测试）→ 视为前面没有积木并报错', () => {
+    it('单独生成（没有上下文）→ 不报错', () => {
         const irs = 成品校验.生成IR({ 测试命令: 'npm test', 上传报告: '否' }, { 工作流名称: 'x' });
-        expect(作业(irs).诊断?.[0].级别).toBe('错误');
-    });
-
-    it('允许的前置积木只包含自动编译', () => {
-        expect([...校验前置积木]).toEqual(['cib/build']);
+        expect(作业(irs).诊断).toBeUndefined();
     });
 
     it('成品校验不再有「依赖的作业」字段', () => {

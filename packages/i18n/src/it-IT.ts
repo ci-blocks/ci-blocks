@@ -297,7 +297,7 @@ export const itIT: 语言包 = {
     'cib/if-workflow': {
       keyword: 'Condizione del flusso di lavoro',
       描述: "Branch basato sul risultato del job aziendale precedente (i gate sono esclusi)",
-      字段: { 通过时执行: 'In caso di successo', 失败时执行: 'In caso di errore' },
+      字段: { 判定工作流: 'Valuta workflow', 成功时执行: 'Se superato', 失败时执行: 'Se fallito' },
     },
     'cib/time-gate': {
       keyword: 'Gate temporale',
@@ -306,6 +306,8 @@ export const itIT: 语言包 = {
         比较: 'Confronto',
         基准时间: 'Tempo di riferimento',
         时区: 'Fuso orario',
+        通过时执行: 'Se superato',
+        失败时执行: 'Se fallito',
       },
       选项: {
         之前: 'Prima',
@@ -321,6 +323,8 @@ export const itIT: 语言包 = {
         比较: 'Confronto',
         计数范围: 'Intervallo di conteggio',
         模式: 'Modalità',
+        通过时执行: 'Se superato',
+        失败时执行: 'Se fallito',
       },
       选项: {
         仓库总提交数: 'Commit totali del repository',

@@ -297,7 +297,7 @@ export const ptPT: 语言包 = {
     'cib/if-workflow': {
       keyword: 'Condição do fluxo',
       描述: 'Ramificar consoante o resultado da tarefa anterior (os controlos ficam de fora)',
-      字段: { 通过时执行: 'Se bem-sucedido', 失败时执行: 'Se falhar' },
+      字段: { 判定工作流: 'Avaliar fluxo de trabalho', 成功时执行: 'Se aprovado', 失败时执行: 'Se falhar' },
     },
     'cib/time-gate': {
       keyword: 'Controlo temporal',
@@ -306,6 +306,8 @@ export const ptPT: 语言包 = {
         比较: 'Comparação',
         基准时间: 'Hora base',
         时区: 'Fuso horário',
+        通过时执行: 'Se aprovado',
+        失败时执行: 'Se falhar',
       },
       选项: {
         之前: 'Antes',
@@ -321,6 +323,8 @@ export const ptPT: 语言包 = {
         比较: 'Comparação',
         计数范围: 'Âmbito da contagem',
         模式: 'Modo',
+        通过时执行: 'Se aprovado',
+        失败时执行: 'Se falhar',
       },
       选项: {
         仓库总提交数: 'Total de commits do repositório',

@@ -1,9 +1,6 @@
 import { 定义积木, type IRNode, type IR步骤, type 生成上下文 } from '@cib/block-sdk';
 import { 生成安装步骤, 安装配置问题, 安装字段, type 安装方式 } from '../shared/安装依赖';
 
-/** 允许排在「成品校验」前面的积木（只有自动编译） */
-export const 校验前置积木 = ['cib/build'] as const;
-
 export interface 成品校验输入 {
     测试命令: string;
     工作目录?: string;
@@ -113,23 +110,6 @@ export const 成品校验 = 定义积木<成品校验输入>({
             运行环境: 'ubuntu-latest',
             步骤,
         };
-
-        // 依赖由编辑器按「画布上紧邻的上一个积木」自动填入（见 工作区转IR.ts）。
-        // 这里只负责判断前面那块积木合不合法，不合法就报错。
-        if (上下文) {
-            const 前一块 = 上下文.前一个积木类型;
-            const 合法 = 前一块 !== undefined && (校验前置积木 as readonly string[]).includes(前一块);
-            if (!合法) {
-                (作业 as any).诊断 = [
-                    {
-                        级别: '错误',
-                        消息: 前一块 === undefined
-                            ? '「成品校验」必须紧跟在「自动编译」之后；前面没有积木'
-                            : `「成品校验」必须紧跟在「自动编译」之后，当前前面是「${前一块}」`,
-                    },
-                ];
-            }
-        }
 
         return [作业];
     },

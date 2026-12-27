@@ -306,6 +306,7 @@ export function 生成GiteeYAML(工作流: IR工作流, 包: 语言包 = zhCN): 
     for (const { 条件: c, 序号, 父链 } of 所有条件) {
         const 链 = [...父链, 序号];
         const 判断 = 链.map((s) => `$CIB_MATCH_${s} === 'true'`).join(' && ');
+        const 失败判断 = 链.map((s) => `$CIB_MATCH_${s} === 'false'`).join(' && ');
         for (const [j, n] of c.条件成立时执行.entries()) {
             if (n.kind !== '作业') continue;
             const steps: GiteeStep[] = [];
@@ -316,6 +317,20 @@ export function 生成GiteeYAML(工作流: IR工作流, 包: 语言包 = zhCN): 
                 steps,
                 needs: ['gates'],
                 if: 判断,
+                stage: 'test',
+                runner: 环境(n.运行环境),
+            });
+        }
+        for (const [j, n] of (c.条件不成立时执行 ?? []).entries()) {
+            if (n.kind !== '作业') continue;
+            const steps: GiteeStep[] = [];
+            for (const 步骤 of n.步骤) steps.push(...步骤转Gitee(步骤, 包.CI日志));
+            全部作业.push({
+                name: n.id || `cond_fail_${序号}_${j + 1}`,
+                显示名: n.keyword || n.id || `条件失败作业 ${序号}`,
+                steps,
+                needs: ['gates'],
+                if: 失败判断,
                 stage: 'test',
                 runner: 环境(n.运行环境),
             });

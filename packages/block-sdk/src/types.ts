@@ -15,7 +15,10 @@ export interface IR条件 {
     blockId: string;
     条件类型: '时间' | '次数';
     参数: Record<string, unknown>;
+    /** 条件成立（通过）时执行 */
     条件成立时执行: IRNode[];
+    /** 条件不成立（失败）时执行；旧 IR / 未填写时为空数组 */
+    条件不成立时执行?: IRNode[];
 }
 
 export interface IR步骤 {

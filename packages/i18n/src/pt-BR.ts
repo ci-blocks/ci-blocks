@@ -297,7 +297,7 @@ export const ptBR: 语言包 = {
     'cib/if-workflow': {
       keyword: 'Condição do workflow',
       描述: 'Ramifica com base no resultado da tarefa de negócio anterior (portões são excluídos)',
-      字段: { 通过时执行: 'Em caso de sucesso', 失败时执行: 'Em caso de falha' },
+      字段: { 判定工作流: 'Avaliar fluxo de trabalho', 成功时执行: 'Se aprovado', 失败时执行: 'Se falhar' },
     },
     'cib/time-gate': {
       keyword: 'Portão de tempo',
@@ -306,6 +306,8 @@ export const ptBR: 语言包 = {
         比较: 'Comparar',
         基准时间: 'Horário-base',
         时区: 'Fuso horário',
+        通过时执行: 'Se aprovado',
+        失败时执行: 'Se falhar',
       },
       选项: {
         之前: 'Antes',
@@ -321,6 +323,8 @@ export const ptBR: 语言包 = {
         比较: 'Comparação',
         计数范围: 'Escopo da contagem',
         模式: 'Modo',
+        通过时执行: 'Se aprovado',
+        失败时执行: 'Se falhar',
       },
       选项: {
         仓库总提交数: 'Total de commits do repositório',

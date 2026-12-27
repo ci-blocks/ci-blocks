@@ -48,15 +48,13 @@ describe('画布级校验', () => {
         expect(诊断[0].消息).toBe(文案.没有作业);
     });
 
-    it('两个积木生成同一个作业 id → 错误', () => {
+    it('两个积木生成同一个作业 id → 不再报错（转 IR 时自动去重）', () => {
         const 诊断 = 收集画布诊断(
             [块('a', 'stub/build'), 块('b', 'stub/build'), 块('c', 'stub/build')],
             定义表(['build']),
             文案,
         );
-        const 命中 = 诊断.filter((d) => d.消息.includes('「build」'));
-        expect(命中).toHaveLength(1);
-        expect(命中[0].级别).toBe('错误');
+        expect(诊断).toHaveLength(0);
     });
 
     it('作业 id 各不相同 → 没有问题', () => {
@@ -85,7 +83,7 @@ describe('画布级校验', () => {
         expect(诊断[0].消息).toBe(文案.没有作业);
     });
 
-    it('两个成品校验都生成 test → 报重复', () => {
+    it('两个成品校验都生成 test → 不再报重复（转 IR 时自动去重）', () => {
         const 表 = (t: string) => (t === 'cib/test' ? (成品校验 as any) : undefined);
         const 我块 = (id: string) => ({
             id,
@@ -93,6 +91,6 @@ describe('画布级校验', () => {
             getFieldValue: (k: string) => (k === '测试命令' ? 'npm test' : ''),
         });
         const 诊断 = 收集画布诊断([我块('a'), 我块('b')], 表, 文案);
-        expect(诊断.some((d) => d.消息.includes('「test」'))).toBe(true);
+        expect(诊断).toHaveLength(0);
     });
 });
