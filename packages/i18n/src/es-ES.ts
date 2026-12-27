@@ -297,7 +297,7 @@ export const esES: 语言包 = {
     'cib/if-workflow': {
       keyword: 'Condición del flujo',
       描述: 'Se ramifica según el resultado del trabajo de negocio anterior (se excluyen los controles)',
-      字段: { 通过时执行: 'Si hay éxito', 失败时执行: 'Si falla' },
+      字段: { 判定工作流: 'Evaluar flujo de trabajo', 成功时执行: 'Si pasa', 失败时执行: 'Si falla' },
     },
     'cib/time-gate': {
       keyword: 'Control de tiempo',
@@ -306,6 +306,8 @@ export const esES: 语言包 = {
         比较: 'Comparar',
         基准时间: 'Hora base',
         时区: 'Zona horaria',
+        通过时执行: 'Si pasa',
+        失败时执行: 'Si falla',
       },
       选项: {
         之前: 'Antes',
@@ -321,6 +323,8 @@ export const esES: 语言包 = {
         比较: 'Comparación',
         计数范围: 'Ámbito del conteo',
         模式: 'Modo',
+        通过时执行: 'Si pasa',
+        失败时执行: 'Si falla',
       },
       选项: {
         仓库总提交数: 'Commits totales del repositorio',

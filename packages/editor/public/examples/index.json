@@ -1,6 +1,12 @@
 {
   "模板": [
     {
+      "id": "Java-SpringBoot项目",
+      "名称": "Java SpringBoot 项目",
+      "描述": "Maven 构建、JUnit 测试、上传 surefire 测试报告",
+      "文件": "Java-SpringBoot项目.cib"
+    },
+    {
       "id": "数模竞赛-国赛74小时",
       "名称": "数模竞赛（国赛74小时）",
       "描述": "开仓冻结、模型封仓、代码封仓、论文封仓、追根溯源",

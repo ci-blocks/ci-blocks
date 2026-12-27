@@ -17,7 +17,7 @@ const 分类颜色: Record<string, number> = {
     部署: 40,
 };
 
-const 年选项 = Array.from({ length: 20 }, (_, i) => String(2025 + i));
+const 年选项 = Array.from({ length: 21 }, (_, i) => String(new Date().getFullYear() - 1 + i));
 const 月选项 = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
 const 日选项 = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0'));
 const 时选项 = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
@@ -45,6 +45,38 @@ const 语言默认时区: Record<string, string> = {
 function 默认时区(语言: string): string {
     return 语言默认时区[语言] ?? 'UTC+00:00';
 }
+
+/**
+ * 时间铡刀的默认基准时间：当前时间 + 1 年（按该语言的默认时区换算）。
+ * 返回年月日时分秒的字符串片段，配合下拉框的 setFieldValue 使用。
+ */
+function 默认基准时间(时区: string): {
+    年: string; 月: string; 日: string; 时: string; 分: string; 秒: string;
+} {
+    // 时区偏移（分钟）：UTC+08:00 → 480
+    const m = 时区.match(/^UTC([+-])(\d{2}):(\d{2})$/);
+    const 偏移分钟 = m ? (m[1] === '+' ? 1 : -1) * (parseInt(m[2], 10) * 60 + parseInt(m[3], 10)) : 0;
+
+    // 先算出目标时区的「当前时间」，再加 1 年
+    const 目标 = new Date(Date.now() + 偏移分钟 * 60_000);
+    const 年 = 目标.getUTCFullYear() + 1;
+    const 月 = 目标.getUTCMonth() + 1;
+    const 日 = 目标.getUTCDate();
+    const 时 = 目标.getUTCHours();
+    const 分 = 目标.getUTCMinutes();
+    const 秒 = 目标.getUTCSeconds();
+
+    const 补 = (n: number) => String(n).padStart(2, '0');
+    return {
+        年: String(年),
+        月: 补(月),
+        日: 补(日),
+        时: 补(时),
+        分: 补(分),
+        秒: 补(秒),
+    };
+}
+
 
 function 展开日期时间(字段: 字段描述, 显示名: string) {
     const 键 = 字段.键;
@@ -288,7 +320,21 @@ function 注册时间铡刀积木(block: CIBBlock<any>, 包: 语言包) {
                 // 如果语言对应的时区不在选项里（比如 UTC-08:00 未列出），忽略
             }
 
-            this.appendStatementInput('执行块').appendField(通用.执行);
+            // 默认基准时间 = 当前时间 + 1 年（按所选时区换算）
+            try {
+                const 默认 = 默认基准时间(初始时区);
+                this.setFieldValue(默认.年, '基准时间_年');
+                this.setFieldValue(默认.月, '基准时间_月');
+                this.setFieldValue(默认.日, '基准时间_日');
+                this.setFieldValue(默认.时, '基准时间_时');
+                this.setFieldValue(默认.分, '基准时间_分');
+                this.setFieldValue(默认.秒, '基准时间_秒');
+            } catch {
+                // 任一字段设置失败则保持原默认（2025-01-01 00:00:00）
+            }
+
+            this.appendStatementInput('通过块').appendField(取字段名(包, block.id, '通过时执行', '通过时执行'));
+            this.appendStatementInput('失败块').appendField(取字段名(包, block.id, '失败时执行', '失败时执行'));
 
             this.setPreviousStatement(true, null);
             this.setNextStatement(true, null);
@@ -304,7 +350,6 @@ function 注册次数铡刀积木(block: CIBBlock<any>, 包: 语言包) {
     const 图标 = block.meta.icon ?? '🔢';
     const 字段名 = (键: string) => 取字段名(包, block.id, 键, 键);
     const 选项名 = (值: string) => 取选项名(包, block.id, 值, 值);
-    const 通用 = 包.通用;
     const 颜色 = 分类颜色[block.category] ?? 0;
     const 提示 = 包.积木[block.id]?.描述 ?? block.meta.描述;
 
@@ -354,7 +399,8 @@ function 注册次数铡刀积木(block: CIBBlock<any>, 包: 语言包) {
                     '模式',
                 );
 
-            this.appendStatementInput('执行块').appendField(通用.执行);
+            this.appendStatementInput('通过块').appendField(取字段名(包, block.id, '通过时执行', '通过时执行'));
+            this.appendStatementInput('失败块').appendField(取字段名(包, block.id, '失败时执行', '失败时执行'));
 
             this.setPreviousStatement(true, null);
             this.setNextStatement(true, null);
@@ -517,10 +563,12 @@ function 生成定义(block: CIBBlock<any>, 包: 语言包): any {
     if (block.id === 'cib/if-workflow') {
         定义.message0 = `${图标} ${积木名}`;
         定义.args0 = [];
-        定义.message1 = `${取字段名(包, block.id, '通过时执行', '通过时执行')} %1`;
-        定义.args1 = [{ type: 'input_statement', name: '通过块' }];
-        定义.message2 = `${取字段名(包, block.id, '失败时执行', '失败时执行')} %1`;
-        定义.args2 = [{ type: 'input_statement', name: '失败块' }];
+        定义.message1 = `${取字段名(包, block.id, '判定工作流', '判定工作流')} %1`;
+        定义.args1 = [{ type: 'input_statement', name: '判定工作流块' }];
+        定义.message2 = `${取字段名(包, block.id, '成功时执行', '成功时执行')} %1`;
+        定义.args2 = [{ type: 'input_statement', name: '成功块' }];
+        定义.message3 = `${取字段名(包, block.id, '失败时执行', '失败时执行')} %1`;
+        定义.args3 = [{ type: 'input_statement', name: '失败块' }];
         定义.inputsInline = false;
         定义.previousStatement = null;
         定义.nextStatement = null;

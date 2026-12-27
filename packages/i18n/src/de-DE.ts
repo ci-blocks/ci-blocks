@@ -297,7 +297,7 @@ export const deDE: 语言包 = {
     'cib/if-workflow': {
       keyword: 'Workflow-Bedingung',
       描述: 'Auf das Ergebnis des vorherigen Fachjobs verzweigen (Schranken ausgenommen)',
-      字段: { 通过时执行: 'Bei Erfolg', 失败时执行: 'Bei Fehler' },
+      字段: { 判定工作流: 'Workflow prüfen', 成功时执行: 'Bei Erfolg', 失败时执行: 'Bei Fehler' },
     },
     'cib/time-gate': {
       keyword: 'Zeitschranke',
@@ -306,6 +306,8 @@ export const deDE: 语言包 = {
         比较: 'Vergleich',
         基准时间: 'Basiszeit',
         时区: 'Zeitzone',
+        通过时执行: 'Bei Erfolg',
+        失败时执行: 'Bei Fehler',
       },
       选项: {
         之前: 'Davor',
@@ -321,6 +323,8 @@ export const deDE: 语言包 = {
         比较: 'Vergleich',
         计数范围: 'Zählbereich',
         模式: 'Modus',
+        通过时执行: 'Bei Erfolg',
+        失败时执行: 'Bei Fehler',
       },
       选项: {
         仓库总提交数: 'Commits im Repository gesamt',

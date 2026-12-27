@@ -505,6 +505,29 @@ function 收集条件作业(
             收集条件作业(n, 内序号, 内父链, jobs, 全局序号);
         }
     }
+
+    const 失败引用 = [
+        ...父条件链.map((p) => `needs.gates.outputs.CIB_MATCH_${p.序号} == 'false'`),
+    ];
+    for (const n of 条件.条件不成立时执行 ?? []) {
+        if (n.kind === '作业') {
+            const id = n.id || `cond_fail_${条件序号}_${++全局序号.值}`;
+            const if表达式 =
+                失败引用.length > 0
+                    ? `\${{ ${失败引用.join(' && ')} }}`
+                    : undefined;
+            jobs[id] = {
+                needs: ['gates'],
+                ...(if表达式 ? { if: if表达式 } : {}),
+                ...(n.environment ? { environment: n.environment } : {}),
+                'runs-on': n.运行环境,
+                steps: n.步骤.map(步骤转YAML),
+            };
+        } else if (n.kind === '条件') {
+            const 内序号 = ++全局序号.值;
+            收集条件作业(n, 内序号, 父条件链, jobs, 全局序号);
+        }
+    }
 }
 
 /** 收集条件里的门禁 step（含嵌套） */
@@ -527,6 +550,21 @@ function 收集条件门禁步骤(
                 if: 父if
                     ? `${父if} && steps.cib_time_${条件序号}.outputs.CIB_MATCH == 'true'`
                     : `steps.cib_time_${条件序号}.outputs.CIB_MATCH == 'true'`,
+            });
+        } else if (n.kind === '条件') {
+            const 内序号 = 条件序号 + 1;
+            收集条件门禁步骤(n, 内序号, [...父条件链, 条件序号], 结果, 包);
+        }
+    }
+
+    for (const n of 条件.条件不成立时执行 ?? []) {
+        if (n.kind === '门禁') {
+            const 步骤 = 生成门禁步骤(n, 条件序号, 包);
+            结果.push({
+                ...步骤,
+                if: 父if
+                    ? `${父if} && steps.cib_time_${条件序号}.outputs.CIB_MATCH == 'false'`
+                    : `steps.cib_time_${条件序号}.outputs.CIB_MATCH == 'false'`,
             });
         } else if (n.kind === '条件') {
             const 内序号 = 条件序号 + 1;
@@ -715,6 +753,9 @@ export function 生成GitHubYAML(
         const 条件引用 = 父链完整.map(
             (s) => `needs.gates.outputs.CIB_MATCH_${s} == 'true'`,
         );
+        const 失败引用 = 父链完整.map(
+            (s) => `needs.gates.outputs.CIB_MATCH_${s} == 'false'`,
+        );
 
         for (const [j, n] of 条件.条件成立时执行.entries()) {
             if (n.kind === '作业') {
@@ -722,6 +763,19 @@ export function 生成GitHubYAML(
                 jobs[id] = {
                     needs: ['gates'],
                     if: `\${{ ${条件引用.join(' && ')} }}`,
+                    ...(n.environment ? { environment: n.environment } : {}),
+                    'runs-on': n.运行环境,
+                    steps: n.步骤.map(步骤转YAML),
+                };
+            }
+        }
+
+        for (const [j, n] of (条件.条件不成立时执行 ?? []).entries()) {
+            if (n.kind === '作业') {
+                const id = n.id || `cond_fail_${序号}_${j + 1}`;
+                jobs[id] = {
+                    needs: ['gates'],
+                    if: `\${{ ${失败引用.join(' && ')} }}`,
                     ...(n.environment ? { environment: n.environment } : {}),
                     'runs-on': n.运行环境,
                     steps: n.步骤.map(步骤转YAML),
@@ -741,6 +795,9 @@ export function 生成GitHubYAML(
     for (const { 条件, 序号 } of 所有条件) {
         for (const [j, n] of 条件.条件成立时执行.entries()) {
             if (n.kind === '作业') 条件作业Id集.add(n.id || `cond_${序号}_${j + 1}`);
+        }
+        for (const [j, n] of (条件.条件不成立时执行 ?? []).entries()) {
+            if (n.kind === '作业') 条件作业Id集.add(n.id || `cond_fail_${序号}_${j + 1}`);
         }
     }
 

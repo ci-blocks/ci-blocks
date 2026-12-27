@@ -297,7 +297,7 @@ export const enUS: 语言包 = {
     'cib/if-workflow': {
       keyword: 'Workflow Condition',
       描述: "Branch on the preceding business job's result (gates are excluded)",
-      字段: { 通过时执行: 'On Success', 失败时执行: 'On Failure' },
+      字段: { 判定工作流: 'Judge workflow', 成功时执行: 'On Pass', 失败时执行: 'On Fail' },
     },
     'cib/time-gate': {
       keyword: 'Time Gate',
@@ -306,6 +306,8 @@ export const enUS: 语言包 = {
         比较: 'Compare',
         基准时间: 'Base Time',
         时区: 'Timezone',
+        通过时执行: 'On Pass',
+        失败时执行: 'On Fail',
       },
       选项: {
         之前: 'Before',
@@ -321,6 +323,8 @@ export const enUS: 语言包 = {
         比较: 'Comparison',
         计数范围: 'Count Range',
         模式: 'Mode',
+        通过时执行: 'On Pass',
+        失败时执行: 'On Fail',
       },
       选项: {
         仓库总提交数: 'Repo Total Commits',

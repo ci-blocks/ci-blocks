@@ -297,7 +297,7 @@ export const frFR: 语言包 = {
     'cib/if-workflow': {
       keyword: 'Condition de workflow',
       描述: "Résultat du job métier précédent : brancher selon succès ou échec (les portes sont exclues)",
-      字段: { 通过时执行: 'Si succès', 失败时执行: 'Si échec' },
+      字段: { 判定工作流: 'Juger le workflow', 成功时执行: 'Si réussi', 失败时执行: 'Si échec' },
     },
     'cib/time-gate': {
       keyword: 'Porte temporelle',
@@ -306,6 +306,8 @@ export const frFR: 语言包 = {
         比较: 'Comparer',
         基准时间: 'Heure de référence',
         时区: 'Fuseau horaire',
+        通过时执行: 'Si réussi',
+        失败时执行: 'Si échec',
       },
       选项: {
         之前: 'Avant',
@@ -321,6 +323,8 @@ export const frFR: 语言包 = {
         比较: 'Comparaison',
         计数范围: 'Plage de comptage',
         模式: 'Mode',
+        通过时执行: 'Si réussi',
+        失败时执行: 'Si échec',
       },
       选项: {
         仓库总提交数: 'Commits totaux du dépôt',

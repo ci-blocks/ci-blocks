@@ -11,6 +11,7 @@ import { 从文本框读名称 } from '@cib/core';
 import { 收集诊断, 收集画布诊断, type 积木诊断 } from '../blockly/诊断';
 import { 读颜色 } from '../外观/主题';
 import { use外观 } from '../store/外观状态';
+import { 读画布快照, 存画布快照, 清画布快照 } from '../cib/画布快照';
 import { type 语言包 } from '@cib/i18n';
 
 /** 当前主题下的错误色与网格色（Blockly 需要具体颜色，不能直接用 var()） */
@@ -200,6 +201,8 @@ export function 画布({ 工作区, 工作流名称 }: Props) {
         初始化右键菜单();
 
         let 快照 = 快照ref.current;
+        // 内存里没有（组件被 HMR 重建 / 页面刚刷新）就从 localStorage 恢复
+        if (!快照) 快照 = 读画布快照();
         // 有待载入的图纸（例如从 YAML 导入）时，以图纸为准重新建工作区，
         // 否则会用旧快照把「当前画布」恢复回来、把图纸覆盖掉。
         const 图纸 = use编辑器.getState().消费待载入图纸();
@@ -210,6 +213,7 @@ export function 画布({ 工作区, 工作流名称 }: Props) {
                 工作区.current = null;
                 快照 = null;
                 快照ref.current = null;
+                清画布快照();
             } else {
                 try {
                     快照 = Blockly.serialization.workspaces.save(工作区.current);
@@ -358,6 +362,7 @@ export function 画布({ 工作区, 工作流名称 }: Props) {
 
             try {
                 快照ref.current = Blockly.serialization.workspaces.save(当前ws);
+                存画布快照(快照ref.current);
             } catch {}
 
             if (动画帧) cancelAnimationFrame(动画帧);

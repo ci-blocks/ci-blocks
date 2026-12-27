@@ -179,22 +179,7 @@ export function 收集画布诊断(
         });
     }
 
-    // 2. 多个积木生成同一个作业 id
-    const 分组 = new Map<string, string[]>();
-    for (const { 积木, 作业Id } of 作业表) {
-        const 列表 = 分组.get(作业Id) ?? [];
-        列表.push(积木.id);
-        分组.set(作业Id, 列表);
-    }
-    for (const [作业Id, 积木ids] of 分组) {
-        if (积木ids.length < 2) continue;
-        结果.push({
-            级别: '错误',
-            消息: 文案.重复作业.replace('%1', 作业Id),
-            积木id: 积木ids[1],
-            积木类型: 找定义(积木列表.find((b) => b.id === 积木ids[1])!.type)?.id ?? '',
-        });
-    }
-
+    // 2. 多个积木生成同一个作业 id：不再报错 —— 转 IR 时会自动给重复的作业 id 去重
+    //    （改成 原id_2 / 原id_3），所以不会互相覆盖，多个邮件通知这类积木可以正常共存。
     return 结果;
 }

@@ -78,6 +78,32 @@ function 造次数铡刀(
 
 // ========== 时间铡刀（新版：条件式） ==========
 describe('时间铡刀（条件式）', () => {
+    it('失败分支：条件不成立时执行 if 取反', () => {
+        const 条件: IR条件 = {
+            kind: '条件',
+            keyword: '时间铡刀',
+            blockId: 'cib/time-gate',
+            条件类型: '时间',
+            参数: { 比较: '之后', 基准时间: '2026-09-20T20:00:00', 时区: 'UTC+08:00' },
+            条件成立时执行: [造作业('pass_job')],
+            条件不成立时执行: [造作业('fail_job')],
+        };
+        const yaml = 生成GitHubYAML(造工作流([条件]));
+        expect(yaml).toContain('pass_job:');
+        expect(yaml).toContain('fail_job:');
+        // 通过分支：== 'true'；失败分支：== 'false'
+        expect(yaml).toMatch(/pass_job:[\s\S]*?CIB_MATCH_1 == 'true'/);
+        expect(yaml).toMatch(/fail_job:[\s\S]*?CIB_MATCH_1 == 'false'/);
+    });
+
+    it('只有通过分支（旧行为）时，不生成失败作业', () => {
+        const yaml = 生成GitHubYAML(
+            造工作流([造时间条件('之后', '2026-09-20T20:00:00', 'UTC+08:00', [造作业('only_pass')])]),
+        );
+        expect(yaml).toContain('only_pass');
+        expect(yaml).not.toContain('cond_fail');
+    });
+
     it('生成时间检查 step + gates outputs', () => {
         const yaml = 生成GitHubYAML(
             造工作流([造时间条件('之后', '2026-09-20T20:00:00')]),

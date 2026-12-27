@@ -20,6 +20,20 @@ export interface 本地化更新条目 {
 
 const zhCN: 本地化更新条目[] = [
     {
+        版本: '0.7.1',
+        日期: '2026-12-27',
+        新增: [
+            '新增模板「Java SpringBoot 项目」：支持 JDK 17 + Maven 构建 + JUnit 测试 + 测试报告上传',
+            '「从模板新建」菜单现在列出 Java SpringBoot 与数模竞赛两个模板',
+        ],
+        修复: [],
+        改进: [
+            '时间铡刀、次数铡刀改为「通过时执行」/「失败时执行」两条分支',
+            '工作流判定条件改为「判定工作流」+「成功时执行」/「失败时执行」',
+            '同一类积木放多个（如成功/失败分支各一个邮件通知）不再互相覆盖，作业 id 自动去重',
+        ],
+    },
+    {
         版本: '0.7.0',
         日期: '2026-12-24',
         新增: [
@@ -224,6 +238,20 @@ const zhCN: 本地化更新条目[] = [
 
 const zhHant: 本地化更新条目[] = [
     {
+        版本: '0.7.1',
+        日期: '2026-12-27',
+        新增: [
+            '新增範本「Java SpringBoot 專案」：支援 JDK 17 + Maven 建置 + JUnit 測試 + 測試報告上傳',
+            '「從範本新增」選單現在列出 Java SpringBoot 與數模競賽兩個範本',
+        ],
+        修复: [],
+        改进: [
+            '時間閘刀、次數閘刀改為「通過時執行」/「失敗時執行」兩條分支',
+            '工作流程判定條件改為「判定工作流程」+「成功時執行」/「失敗時執行」',
+            '同類積木放多個（如成功/失敗分支各一個郵件通知）不再互相覆蓋，作業 id 自動去重',
+        ],
+    },
+    {
         版本: '0.7.0',
         日期: '2026-12-24',
         新增: [
@@ -389,6 +417,20 @@ const zhHant: 本地化更新条目[] = [
 
 const enUS: 本地化更新条目[] = [
     {
+        版本: '0.7.1',
+        日期: '2026-12-27',
+        新增: [
+            'New template "Java SpringBoot project": supports JDK 17 + Maven build + JUnit test + report upload',
+            'The "New from template" menu now lists Java SpringBoot and the math-modelling template',
+        ],
+        修复: [],
+        改进: [
+            'Time Gate and Count Gate now expose two branches: "On Pass" / "On Fail"',
+            'Workflow Condition is now structured as "Judge workflow" + "On Success" / "On Failure"',
+            'Placing several blocks of the same kind (e.g. an email in each branch) no longer overwrites each other — duplicate job ids are de-duplicated',
+        ],
+    },
+    {
         版本: '0.7.0',
         日期: '2026-12-24',
         新增: [
@@ -541,6 +583,20 @@ const enUS: 本地化更新条目[] = [
 ];
 
 const jaJP: 本地化更新条目[] = [
+    {
+        版本: '0.7.1',
+        日期: '2026-12-27',
+        新增: [
+            '新テンプレート「Java SpringBoot プロジェクト」：JDK 17 + Maven ビルド + JUnit テスト + テストレポートのアップロードに対応',
+            '「テンプレートから新規作成」メニューに Java SpringBoot と数学モデリングのテンプレートが並びました',
+        ],
+        修复: [],
+        改进: [
+            'タイムゲートとカウントゲートが「成功時に実行」/「失敗時に実行」の 2 分岐になりました',
+            'ワークフロー条件が「ワークフロー判定」+「成功時に実行」/「失敗時に実行」の構成になりました',
+            '同じ種類のブロックを複数置いても（成功/失敗分岐にメール通知を 1 つずつなど）上書きされず、ジョブ id が自動で重複排除されます',
+        ],
+    },
     {
         版本: '0.7.0',
         日期: '2026-12-24',
