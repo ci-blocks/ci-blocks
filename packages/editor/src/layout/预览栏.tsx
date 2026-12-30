@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { use编辑器 } from '../store/编辑器状态';
 import { use语言 } from '../store/语言状态';
-import { 生成GitHubYAML, 生成GitLabYAML, 生成GiteeYAML, type IR工作流 } from '@cib/core';
+import { 生成GitHubYAML, 生成GitLabYAML, 生成GiteeYAML, 生成CircleCIYAML, type IR工作流 } from '@cib/core';
 import type { 平台类型 } from '../store/编辑器状态';
 
 interface Props {
@@ -23,6 +23,7 @@ export function 预览栏({ 工作流名称, 平台 }: Props) {
         switch (实际平台) {
             case 'gitlab': return 语言包.预览栏.平台GitLab;
             case 'gitee': return 语言包.预览栏.平台Gitee;
+            case 'circleci': return 语言包.预览栏.平台CircleCI;
             case 'github':
             default:
                 return 语言包.预览栏.平台GitHub;
@@ -43,6 +44,8 @@ export function 预览栏({ 工作流名称, 平台 }: Props) {
                     return 生成GitLabYAML(工作流, 语言包);
                 case 'gitee':
                     return 生成GiteeYAML(工作流, 语言包);
+                case 'circleci':
+                    return 生成CircleCIYAML(工作流, 语言包);
                 case 'github':
                 default:
                     return 生成GitHubYAML(工作流, 语言包);

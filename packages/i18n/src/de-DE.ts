@@ -510,6 +510,22 @@ export const deDE: 语言包 = {
             字段: { 发布目录: 'Publish directory', 环境: 'Environment', 环境URL: 'Environment URL', 多选分支: 'Branch', 目标分支: 'Target branch' },
             选项: { master: 'master', 'gh-pages': 'gh-pages', 自定义: 'Custom' },
         },
+        'cib/deploy-ssh': {
+          keyword: 'Deploy to SSH',
+          描述: 'Deploy build output to your own server over SSH / rsync',
+          字段: {
+            主机: 'Host',
+            端口: 'Port',
+            用户名: 'User',
+            远程目录: 'Remote directory',
+            发布目录: 'Publish directory',
+            环境: 'Environment',
+            环境URL: 'Environment URL',
+            删除远程多余文件: 'Delete extra remote files',
+            测试命令: 'Test command',
+          },
+          选项: { 是: 'Yes', 否: 'No' },
+        },
         'cib/email-notify': {
             keyword: 'Email Notification',
             描述: 'Send an email after the pipeline finishes (multiple addresses, one per line)',

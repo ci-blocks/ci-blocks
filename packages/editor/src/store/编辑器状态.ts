@@ -4,7 +4,7 @@ import type { IRNode } from '@cib/core';
 import type { 积木诊断 } from '../blockly/诊断';
 
 /** 支持生成的目标平台 */
-export type 平台类型 = 'github' | 'gitlab' | 'gitee';
+export type 平台类型 = 'github' | 'gitlab' | 'gitee' | 'circleci';
 
 export interface 外部积木条目 {    id: string;
     名称: string;
@@ -54,7 +54,7 @@ const 平台存储键 = 'cib-platform';
 function 读平台(): 平台类型 {
     try {
         const v = localStorage.getItem(平台存储键);
-        if (v === 'github' || v === 'gitlab' || v === 'gitee') return v;
+        if (v === 'github' || v === 'gitlab' || v === 'gitee' || v === 'circleci') return v;
     } catch {}
     return 'github';
 }

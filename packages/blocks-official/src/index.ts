@@ -8,6 +8,7 @@ import { 次数铡刀 } from './count-gate/block';
 import { 部署GitHubPages } from './deploy-gh-pages/block';
 import { 部署Gitee } from './deploy-gitee/block';
 import { 部署GitLab } from './deploy-gitlab/block';
+import { 部署SSH } from './deploy-ssh/block';
 import { 邮件通知 } from './email-notify/block';
 import { 行为条件 } from './if-action/block';
 import { 分支条件 } from './if-branch/block';
@@ -35,6 +36,8 @@ export { 部署Gitee };
 export type { 部署Gitee输入 } from './deploy-gitee/block';
 export { 部署GitLab };
 export type { 部署GitLab输入 } from './deploy-gitlab/block';
+export { 部署SSH };
+export type { 部署SSH输入 } from './deploy-ssh/block';
 export { 邮件通知 };
 export type { 邮件通知输入 } from './email-notify/block';
 export { 行为条件 };
@@ -66,6 +69,7 @@ export const 所有积木 = [
   部署GitHubPages,
   部署Gitee,
   部署GitLab,
+  部署SSH,
   邮件通知,
   行为条件,
   分支条件,

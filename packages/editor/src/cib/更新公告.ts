@@ -20,6 +20,19 @@ export interface 本地化更新条目 {
 
 const zhCN: 本地化更新条目[] = [
     {
+        版本: '0.7.2',
+        日期: '2026-12-30',
+        新增: [
+            '新增 CircleCI 平台：生成 .circleci/config.yml（jobs / workflows / requires）',
+            '新增「部署到 SSH」积木：通过 SSH / rsync 把构建产物部署到自己的服务器',
+        ],
+        修复: [],
+        改进: [
+            '积木支持折叠 / 展开：右键积木即可折叠为一行摘要，再次右键展开',
+            '「视图 → 折叠所有积木 / 展开所有积木」现在真正生效（此前点击无反应）',
+        ],
+    },
+    {
         版本: '0.7.1',
         日期: '2026-12-27',
         新增: [
@@ -238,6 +251,19 @@ const zhCN: 本地化更新条目[] = [
 
 const zhHant: 本地化更新条目[] = [
     {
+        版本: '0.7.2',
+        日期: '2026-12-30',
+        新增: [
+            '新增 CircleCI 平台：產生 .circleci/config.yml（jobs / workflows / requires）',
+            '新增「部署到 SSH」積木：透過 SSH / rsync 把建置產物部署到自己的伺服器',
+        ],
+        修复: [],
+        改进: [
+            '積木支援摺疊 / 展開：右鍵積木即可摺疊為一行摘要，再次右鍵展開',
+            '「檢視 → 摺疊所有積木 / 展開所有積木」現在真正生效（先前點擊無反應）',
+        ],
+    },
+    {
         版本: '0.7.1',
         日期: '2026-12-27',
         新增: [
@@ -417,6 +443,19 @@ const zhHant: 本地化更新条目[] = [
 
 const enUS: 本地化更新条目[] = [
     {
+        版本: '0.7.2',
+        日期: '2026-12-30',
+        新增: [
+            'New CircleCI platform: generates .circleci/config.yml (jobs / workflows / requires)',
+            'New "Deploy to SSH" block: deploy build output to your own server over SSH / rsync',
+        ],
+        修复: [],
+        改进: [
+            'Blocks can now be collapsed / expanded: right-click a block to fold it into a one-line summary, right-click again to expand',
+            '"View → Collapse All / Expand All" now actually works (previously clicking did nothing)',
+        ],
+    },
+    {
         版本: '0.7.1',
         日期: '2026-12-27',
         新增: [
@@ -583,6 +622,19 @@ const enUS: 本地化更新条目[] = [
 ];
 
 const jaJP: 本地化更新条目[] = [
+    {
+        版本: '0.7.2',
+        日期: '2026-12-30',
+        新增: [
+            'CircleCI プラットフォームを追加：.circleci/config.yml（jobs / workflows / requires）を生成',
+            '「SSH にデプロイ」ブロックを追加：SSH / rsync でビルド成果物を自前のサーバーへデプロイ',
+        ],
+        修复: [],
+        改进: [
+            'ブロックを折りたたみ / 展開できるようになりました：ブロックを右クリックすると 1 行の要約に折りたためます',
+            '「表示 → すべてのブロックを折りたたむ / すべてのブロックを展開」が実際に動作するようになりました（これまではクリックしても反応しませんでした）',
+        ],
+    },
     {
         版本: '0.7.1',
         日期: '2026-12-27',

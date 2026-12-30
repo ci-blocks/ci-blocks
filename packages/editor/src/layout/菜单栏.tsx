@@ -223,7 +223,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
         e.target.value = '';
     };
 
-    const 生成YAML = (平台: 'github' | 'gitlab' | 'gitee' = 'github'): string | null => {
+    const 生成YAML = (平台: 'github' | 'gitlab' | 'gitee' | 'circleci' = 'github'): string | null => {
         const yaml = document.querySelector('pre')?.textContent ?? '';
         if (!yaml) return null;
         // 预览栏已按平台生成；这里确保导出与当前选择一致
@@ -233,13 +233,16 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
 
     const 导出为 = async (格式: 'github' | 'gitlab' | 'gitee' | 'circleci' | 'jenkins' | 'generic') => {
         set当前菜单(null);
-        if (格式 !== 'github' && 格式 !== 'gitlab' && 格式 !== 'gitee' && 格式 !== 'generic') {
+        if (格式 !== 'github' && 格式 !== 'gitlab' && 格式 !== 'gitee' && 格式 !== 'circleci' && 格式 !== 'generic') {
             alert(`${工具.暂未实现}：${格式}`);
             return;
         }
         // 导出哪个平台就临时把预览切过去，拿到对应 YAML 后再切回
         const 原平台 = 平台;
-        const 目标平台 = 格式 === 'github' || 格式 === 'gitlab' || 格式 === 'gitee' ? 格式 : 原平台;
+        const 目标平台 =
+            格式 === 'github' || 格式 === 'gitlab' || 格式 === 'gitee' || 格式 === 'circleci'
+                ? 格式
+                : 原平台;
         if (目标平台 !== 原平台) {
             设置平台(目标平台);
             // 等 React 重渲染预览栏
@@ -252,7 +255,13 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
         }
         const 名 = 工作流名称 || 'workflow';
         const 建议名 =
-            目标平台 === 'gitlab' ? `${名}.gitlab-ci` : 目标平台 === 'gitee' ? `${名}.workflow` : 名;
+            目标平台 === 'gitlab'
+                ? `${名}.gitlab-ci`
+                : 目标平台 === 'gitee'
+                  ? `${名}.workflow`
+                  : 目标平台 === 'circleci'
+                    ? 'circleci-config'
+                    : 名;
         const 结果 = await 导出YAML文件(yaml, 建议名);
         if (结果.成功) {
             显示提示(工具.已导出);
@@ -378,7 +387,8 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
         if (!工作区.current) return;
         const 所有块 = 工作区.current.getAllBlocks(false);
         for (const b of 所有块) {
-            if (b.isCollapsible?.()) b.setCollapsed(true);
+            // Blockly v11 没有 isCollapsible（v9 之前有），直接用 setCollapsed
+            if (typeof (b as any).setCollapsed === 'function') (b as any).setCollapsed(true);
         }
         set当前菜单(null);
     };
@@ -387,7 +397,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
         if (!工作区.current) return;
         const 所有块 = 工作区.current.getAllBlocks(false);
         for (const b of 所有块) {
-            if (b.isCollapsible?.()) b.setCollapsed(false);
+            if (typeof (b as any).setCollapsed === 'function') (b as any).setCollapsed(false);
         }
         set当前菜单(null);
     };
@@ -719,6 +729,7 @@ export function 菜单栏({ 工作区, 工作流名称, 设置工作流名称 }:
                         <option value="github">{语言包.预览栏.平台GitHub}</option>
                         <option value="gitlab">{语言包.预览栏.平台GitLab}</option>
                         <option value="gitee">{语言包.预览栏.平台Gitee}</option>
+                        <option value="circleci">{语言包.预览栏.平台CircleCI}</option>
                     </select>
                 </label>
 
