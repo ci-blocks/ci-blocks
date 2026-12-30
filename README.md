@@ -1,5 +1,5 @@
 # CI Blocks（CI 积木）
-## Ver. 0.7.1
+## Ver. 0.7.2
 
 > 用搭积木的方式生成 CI 脚本。让"配 CI"从填坑变成玩乐高。
 
@@ -45,7 +45,7 @@ CI Blocks 是一个可视化的 CI 配置生成器。你在画布上拖拽积木
 - **中文关键字**：积木名、字段名、报错信息全中文
 - **时区支持**：时间铡刀支持 UTC-12:00 ~ UTC+12:00，步长 30 分钟
 - **动态字段**：根据工具链显示不同字段（如 Node 显示包管理器）
-- **平台无关**：通过 IR 中间层，同一套积木支持 GitHub Actions / GitLab CI / Gitee Go
+- **平台无关**：通过 IR 中间层，同一套积木支持 GitHub Actions / GitLab CI / Gitee Go / CircleCI
 - **保存 / 读取**：画布存为 `.cib` 文件，可分享、可版本管理
 - **多语言**：15 种语言（简体 / 繁体 ×3 / 英 US·UK / 日 / 韩 / 法 / 德 / 意 / 西 / 葡 ×2 / 阿），语言切换实时生效
 - **外观主题**：浅色 / 深色 / 跟随系统，37 个颜色参数均可单独自定义
@@ -145,7 +145,7 @@ IR（中文中间表示）
 Emitter（平台 YAML 生成器）
     │ 输出
     ▼
-GitHub Actions / GitLab CI / Gitee Go YAML
+GitHub Actions / GitLab CI / Gitee Go / CircleCI YAML
 ```
 
 关键设计：积木不直接产出 YAML，而是产出 IR（中间表示）。Emitter 负责把 IR 翻译成具体平台的脚本。这样同一块积木可以跨平台复用。
@@ -157,6 +157,7 @@ GitHub Actions / GitLab CI / Gitee Go YAML
 | GitHub Actions | `<name>.yml` | 完整支持 `uses` / `with` / `needs` |
 | GitLab CI | `.gitlab-ci.yml` | `workflow:rules`、`needs`、`artifacts.reports.dotenv` |
 | Gitee Go | `.workflow/<name>.yml` | `stages → jobs → steps`，内置 `checkout` / `build@nodejs` |
+| CircleCI | `.circleci/config.yml` | `version: 2.1`、`jobs` / `workflows`、`requires` |
 
 顶栏的「CI 平台」下拉框会实时切换预览输出，平台选择会保存到浏览器本地。
 
@@ -225,8 +226,9 @@ GitHub Actions / GitLab CI / Gitee Go YAML
 | 部署到 GitHub Pages | `cib/deploy-gh-pages` | ✅ 已实现 |
 | 部署到 GitLab | `cib/deploy-gitlab` | ✅ 已实现 |
 | 部署到 Gitee | `cib/deploy-gitee` | ✅ 已实现 |
+| 部署到 SSH | `cib/deploy-ssh` | ✅ 已实现 |
 
-**共 18 个积木，9 个分类。**
+**共 19 个积木，9 个分类。**
 
 ---
 
@@ -355,6 +357,18 @@ GitHub Actions / GitLab CI / Gitee Go YAML
 - **分支**：`master` / `gh-pages` / 自定义
 - **环境 / 环境 URL**：部署环境信息
 - **场景**：Gitee 仓库的 Pages 发布（推送后在「服务 → Gitee Pages」中更新）
+
+### 部署到 SSH `cib/deploy-ssh`
+
+通过 SSH / rsync 把构建产物部署到自己的服务器。
+
+- **主机 / 端口 / 用户名**：SSH 连接信息（默认端口 22）
+- **远程目录**：远端部署目录，如 `/var/www/html`
+- **发布目录**：本地要发布的目录，如 `dist`
+- **删除远程多余文件**：`是`（rsync `--delete`）/ `否`
+- **测试命令**：可选，部署前在本地跑的命令
+- **需在仓库 Secrets 中配置**：`SSH_PRIVATE_KEY`
+- **场景**：自有服务器部署、VPS 发布
 
 ### 邮件通知 `cib/email-notify`
 
@@ -661,8 +675,8 @@ Blockly 的画布网格与浮出面板同样会随主题和覆盖换色；积木
 - [x] 沙箱执行外部积木
 - [x] 双向同步（粘贴 YAML → 还原积木）
 - [x] 一键启动程序
+- [x] GitLab CI / CircleCI emitter
 - [ ] 积木市场
-- [ ] GitLab CI / CircleCI emitter
 - [ ] 更多部署积木（Vercel / Netlify / SSH / Docker / K8s）
 - [ ] 通知积木（Slack / 邮件 / Webhook）
 - [ ] Artifact 上传 / 下载积木

@@ -511,6 +511,22 @@ export const zhTW: 语言包 = {
                         字段: { 发布目录: '发布目录', 环境: '环境', 环境URL: '环境 URL', 多选分支: '多选分支', 目标分支: '目标分支' },
                         选项: { master: 'master', 'gh-pages': 'gh-pages', 自定义: '自定义' },
                 },
+                'cib/deploy-ssh': {
+                  keyword: 'Deploy to SSH',
+                  描述: 'Deploy build output to your own server over SSH / rsync',
+                  字段: {
+                    主机: 'Host',
+                    端口: 'Port',
+                    用户名: 'User',
+                    远程目录: 'Remote directory',
+                    发布目录: 'Publish directory',
+                    环境: 'Environment',
+                    环境URL: 'Environment URL',
+                    删除远程多余文件: 'Delete extra remote files',
+                    测试命令: 'Test command',
+                  },
+                  选项: { 是: 'Yes', 否: 'No' },
+                },
                 'cib/email-notify': {
                         keyword: '邮件通知',
                         描述: '流水线结束后发送邮件通知（邮件地址支持换行输入多个）',

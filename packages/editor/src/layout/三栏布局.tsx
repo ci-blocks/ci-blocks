@@ -20,6 +20,7 @@ import {
     部署GitHubPages,
     部署GitLab,
     部署Gitee,
+    部署SSH,
     邮件通知,
     文本框,
 } from '@cib/blocks-official';
@@ -49,6 +50,7 @@ const 内置积木 = [
     部署GitHubPages,
     部署GitLab,
     部署Gitee,
+    部署SSH,
     邮件通知,
 ];
 
